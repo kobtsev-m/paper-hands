@@ -1,9 +1,9 @@
 "use client";
 
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import { PriceChart } from "@/components/chart/PriceChart";
-import { ChipIcon, chipCls } from "@/components/ExampleChip";
-import { PickProvider } from "@/components/Pick";
+import { PickProvider } from "@/components/boards/pick";
+import { PriceChart } from "@/components/chart/price-chart";
+import { ChipIcon, chipCls } from "@/components/ui/example-chip";
 import {
   buttonCls,
   Card,
@@ -12,10 +12,10 @@ import {
   Skeleton,
   SourceBadge,
   Spinner,
-} from "@/components/ui";
-import { WalletButton } from "@/components/WalletButton";
+} from "@/components/ui/primitives";
+import { WalletButton } from "@/components/wallet/wallet-button";
+import type { Check, Level } from "@/lib/analysis/risk";
 import type { ExampleToken } from "@/lib/data/examples";
-import type { Check, Level } from "@/lib/risk";
 import { MINTS } from "@/lib/solana/constants";
 
 interface Report {

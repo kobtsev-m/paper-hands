@@ -1,9 +1,9 @@
-import { PickButton, WatchButton } from "@/components/Pick";
-import { TokenIcon } from "@/components/token-icon";
-import { Skeleton } from "@/components/ui";
+import { Skeleton } from "@/components/ui/primitives";
+import { TokenIcon } from "@/components/ui/token-icon";
+import type { Level } from "@/lib/analysis/risk";
 import { riskBoard, signalBoard, walletBoard } from "@/lib/data/boards";
-import { pct, short, usd } from "@/lib/format";
-import type { Level } from "@/lib/risk";
+import { pct, short, usd } from "@/lib/utils/format";
+import { PickButton, QuickWatchButton } from "./pick";
 
 const verdict: Record<Level, { text: string; cls: string; dot: string }> = {
   good: { text: "Looks fine", cls: "text-emerald-300", dot: "bg-emerald-400" },
@@ -115,7 +115,7 @@ export async function SignalBoard() {
                 </p>
                 <p className="mt-0.5 text-xs text-zinc-400">{r.text}</p>
               </div>
-              <WatchButton address={r.address} symbol={r.symbol} />
+              <QuickWatchButton address={r.address} symbol={r.symbol} />
             </li>
           ))}
         </ul>

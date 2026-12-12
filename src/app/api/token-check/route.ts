@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
+import { assess } from "@/lib/analysis/risk";
 import { cg, worstSource } from "@/lib/coingecko/client";
 import { sampleTokenFor } from "@/lib/coingecko/fixtures";
 import type { OnchainTokenInfoResponse, OnchainTokenResponse } from "@/lib/coingecko/types";
-import { assess } from "@/lib/risk";
 import { BASE58_ADDRESS, MINTS } from "@/lib/solana/constants";
 import { getMintInfo } from "@/lib/solana/rpc";
 

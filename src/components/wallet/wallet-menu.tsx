@@ -3,9 +3,9 @@
 import Link from "next/link";
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
-import { short } from "@/lib/format";
+import { short } from "@/lib/utils/format";
 import { type Chain, explorerUrl, useWallets } from "@/lib/wallet/provider";
-import { WalletAvatar } from "./WalletAvatar";
+import { WalletAvatar } from "./wallet-avatar";
 
 const CHAIN_LABEL: Record<Chain, string> = { solana: "Solana", evm: "EVM" };
 

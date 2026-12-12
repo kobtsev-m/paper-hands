@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
-import { nav } from "@/lib/nav";
+import { nav } from "./nav-items";
 
 /** Halls also covers the token, wallet and share pages you reach from a hall row. */
 function isActive(href: string, path: string): boolean {

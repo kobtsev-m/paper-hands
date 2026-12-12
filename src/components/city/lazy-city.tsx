@@ -5,13 +5,13 @@ import { useEffect, useRef, useState } from "react";
 import type { City } from "@/lib/data/city";
 
 /** three.js loads only when the city is about to scroll into view. */
-export const TraderCity = dynamic(() => import("./TraderCity"), {
+export const TraderCity = dynamic(() => import("./trader-city"), {
   ssr: false,
   loading: () => <CityPlaceholder />,
 });
 
 export function preloadCity(): void {
-  void import("./TraderCity");
+  void import("./trader-city");
 }
 
 export function CityPlaceholder({ height = 440 }: { height?: number }) {

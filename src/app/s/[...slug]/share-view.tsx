@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { buttonCls } from "@/components/ui";
+import { buttonCls } from "@/components/ui/primitives";
 
 const outline =
   "rounded-xl border border-zinc-700 px-4 py-3 text-sm text-zinc-200 transition hover:border-zinc-500";
 
 import type { ShareCard } from "@/lib/data/share";
-import { usd } from "@/lib/format";
+import { usd } from "@/lib/utils/format";
 
 /** Counts up to the card's number once, unless the reader prefers less motion. */
 function useCountUp(target: number, ms = 1400) {

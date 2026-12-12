@@ -1,7 +1,7 @@
 "use client";
 
-import { ghostCls } from "@/components/ui";
-import { short } from "@/lib/format";
+import { ghostCls } from "@/components/ui/primitives";
+import { short } from "@/lib/utils/format";
 import { type Chain, useWallets } from "@/lib/wallet/provider";
 
 /**

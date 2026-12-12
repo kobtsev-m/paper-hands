@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { HallRow } from "@/lib/data/halls";
-import { usd } from "@/lib/format";
+import { usd } from "@/lib/utils/format";
 
 /**
  * The paper hands story as one animated price line: a trader sells on a small bump, the price

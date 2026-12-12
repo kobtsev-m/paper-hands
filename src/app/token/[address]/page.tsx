@@ -1,16 +1,16 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { PriceChart } from "@/components/chart/PriceChart";
-import { LazyCity } from "@/components/city/LazyCity";
-import { DealList, HallList } from "@/components/hall-list";
-import { TokenIcon } from "@/components/token-icon";
-import { buttonCls, Card, EstimateNote, ghostCls, StatCard } from "@/components/ui";
-import { WatchButton } from "@/components/watch-button";
+import { PriceChart } from "@/components/chart/price-chart";
+import { LazyCity } from "@/components/city/lazy-city";
+import { DealList, HallList } from "@/components/halls/hall-list";
+import { WatchButton } from "@/components/token/watch-button";
+import { buttonCls, Card, EstimateNote, ghostCls, StatCard } from "@/components/ui/primitives";
+import { TokenIcon } from "@/components/ui/token-icon";
 import { tokenCity } from "@/lib/data/city";
 import { hall, recentDeals, tokenRow } from "@/lib/data/halls";
 import { tokenTrades } from "@/lib/data/trades";
-import { ago, pct, price, short, usd } from "@/lib/format";
 import { BASE58_ADDRESS } from "@/lib/solana/constants";
+import { ago, pct, price, short, usd } from "@/lib/utils/format";
 
 export const dynamic = "force-dynamic";
 

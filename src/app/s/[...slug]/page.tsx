@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { shareCard } from "@/lib/data/share";
-import { ShareView } from "./ShareView";
+import { ShareView } from "./share-view";
 
 type Props = { params: Promise<{ slug: string[] }> };
 

@@ -1,9 +1,9 @@
 import { Suspense } from "react";
-import { BoardSkeleton, SignalBoard } from "@/components/Boards";
-import { PageHeader } from "@/components/ui";
+import { BoardSkeleton, SignalBoard } from "@/components/boards/boards";
+import { PageHeader } from "@/components/ui/primitives";
 import { exampleTokens } from "@/lib/data/examples";
 import { MINTS } from "@/lib/solana/constants";
-import { Alerts } from "./Alerts";
+import { Alerts } from "./alerts";
 
 export const dynamic = "force-dynamic";
 

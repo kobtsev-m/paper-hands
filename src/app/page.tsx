@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { PaperHandOfDay } from "@/components/DayPick";
-import { Hero } from "@/components/Hero";
-import { DealList, HallList } from "@/components/hall-list";
-import { EstimateNote, inputCls } from "@/components/ui";
+import { DealList, HallList } from "@/components/halls/hall-list";
+import { PaperHandOfDay } from "@/components/home/day-pick";
+import { Hero } from "@/components/home/hero";
+import { EstimateNote, inputCls } from "@/components/ui/primitives";
 import { type Hall, hall, paperHandOfDay, pipelineStatus, recentDeals } from "@/lib/data/halls";
-import { ago } from "@/lib/format";
+import { ago } from "@/lib/utils/format";
 
 export const dynamic = "force-dynamic";
 

@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ChipIcon, chipCls } from "@/components/ExampleChip";
-import { TokenIcon } from "@/components/token-icon";
-import { buttonCls, Card, ghostCls, inputCls, Skeleton, Spinner } from "@/components/ui";
+import { ChipIcon, chipCls } from "@/components/ui/example-chip";
+import { buttonCls, Card, ghostCls, inputCls, Skeleton, Spinner } from "@/components/ui/primitives";
+import { TokenIcon } from "@/components/ui/token-icon";
 import type { AlertLevel, TokenAlert } from "@/lib/data/alerts";
 import type { ExampleToken } from "@/lib/data/examples";
-import { useWatchlist } from "@/lib/watchlist";
+import { useWatchlist } from "@/lib/wallet/watchlist";
 
 const BASE58 = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 

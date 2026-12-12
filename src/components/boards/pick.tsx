@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, type ReactNode, useContext } from "react";
-import { useWatchlist } from "@/lib/watchlist";
+import { useWatchlist } from "@/lib/wallet/watchlist";
 
 /**
  * Lets a board rendered on the server hand a pick (a token or a wallet) to the form above it,
@@ -44,7 +44,7 @@ export function PickButton({
 }
 
 /** Adds a token to the rug alert watchlist, or shows that it is already watched. */
-export function WatchButton({ address, symbol }: { address: string; symbol: string }) {
+export function QuickWatchButton({ address, symbol }: { address: string; symbol: string }) {
   const { has, add, ready } = useWatchlist();
   const on = ready && has(address);
   return (

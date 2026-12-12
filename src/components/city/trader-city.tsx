@@ -27,7 +27,7 @@ import {
 } from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import type { City, Tower } from "@/lib/data/city";
-import { short, usd } from "@/lib/format";
+import { short, usd } from "@/lib/utils/format";
 
 /**
  * A 3D city of trades. Each tower is one trader (token city) or one token (wallet city).

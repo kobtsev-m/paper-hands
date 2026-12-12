@@ -1,9 +1,9 @@
 import { Suspense } from "react";
-import { BoardSkeleton, RiskBoard } from "@/components/Boards";
-import { PageHeader } from "@/components/ui";
+import { BoardSkeleton, RiskBoard } from "@/components/boards/boards";
+import { PageHeader } from "@/components/ui/primitives";
 import { exampleTokens } from "@/lib/data/examples";
 import { BASE58_ADDRESS } from "@/lib/solana/constants";
-import { TokenCheck } from "./TokenCheck";
+import { TokenCheck } from "./token-check";
 
 export const dynamic = "force-dynamic";
 

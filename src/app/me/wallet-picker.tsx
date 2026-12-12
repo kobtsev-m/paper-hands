@@ -3,12 +3,12 @@
 import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import { useState, useTransition } from "react";
-import { ChipIcon, chipCls } from "@/components/ExampleChip";
-import { PickProvider } from "@/components/Pick";
-import { buttonCls, inputCls, ResultsSkeleton, Spinner } from "@/components/ui";
-import { WalletButton } from "@/components/WalletButton";
+import { PickProvider } from "@/components/boards/pick";
+import { ChipIcon, chipCls } from "@/components/ui/example-chip";
+import { buttonCls, inputCls, ResultsSkeleton, Spinner } from "@/components/ui/primitives";
+import { WalletButton } from "@/components/wallet/wallet-button";
 import type { ExampleWallet } from "@/lib/data/examples";
-import { short } from "@/lib/format";
+import { short } from "@/lib/utils/format";
 
 export function WalletPicker({
   initial,

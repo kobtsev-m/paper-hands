@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { ghostCls } from "@/components/ui";
-import { useWatchlist } from "@/lib/watchlist";
+import { ghostCls } from "@/components/ui/primitives";
+import { useWatchlist } from "@/lib/wallet/watchlist";
 
 export function WatchButton({ address, symbol }: { address: string; symbol: string | null }) {
   const { ready, has, add, remove } = useWatchlist();

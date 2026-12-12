@@ -1,9 +1,9 @@
 import Link from "next/link";
+import { CityButton, type CityFact } from "@/components/city/city-button";
+import { Hover } from "@/components/ui/primitives";
+import { TokenIcon } from "@/components/ui/token-icon";
 import type { DealView, Hall, HallRow } from "@/lib/data/halls";
-import { ago, amount, pct, price, short, usd } from "@/lib/format";
-import { CityButton, type CityFact } from "./city/CityButton";
-import { TokenIcon } from "./token-icon";
-import { Hover } from "./ui";
+import { ago, amount, pct, price, short, usd } from "@/lib/utils/format";
 
 function Who({ wallet, label }: { wallet: string; label: string | null }) {
   return (

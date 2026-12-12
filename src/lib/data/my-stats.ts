@@ -1,7 +1,7 @@
 import "server-only";
-import { type AddressChain, chainOf } from "@/lib/address";
-import { type PaperScore, paperScore } from "@/lib/paper";
+import { type PaperScore, paperScore } from "@/lib/analysis/paper-score";
 import { MINTS } from "@/lib/solana/constants";
+import { type AddressChain, chainOf } from "@/lib/utils/address";
 import { num } from "@/pipeline/parse";
 import { getDb } from "./db";
 import { cgLive } from "./live";

@@ -1,6 +1,6 @@
 import "server-only";
+import type { History, Point } from "@/lib/analysis/chart-history";
 import { cg } from "@/lib/coingecko/client";
-import type { History, Point } from "@/lib/history";
 import { getDb } from "./db";
 
 type Ohlcv = { data?: { attributes?: { ohlcv_list?: number[][] } } };

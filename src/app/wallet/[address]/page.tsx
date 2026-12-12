@@ -1,14 +1,14 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { WalletTimeline } from "@/components/chart/WalletTimeline";
-import { LazyCity } from "@/components/city/LazyCity";
-import { TokenIcon } from "@/components/token-icon";
-import { Card, EstimateNote, StatCard } from "@/components/ui";
+import { WalletTimeline } from "@/components/chart/wallet-timeline";
+import { LazyCity } from "@/components/city/lazy-city";
+import { Card, EstimateNote, StatCard } from "@/components/ui/primitives";
+import { TokenIcon } from "@/components/ui/token-icon";
 import { walletCity } from "@/lib/data/city";
 import { walletRows } from "@/lib/data/halls";
 import { walletTrades } from "@/lib/data/trades";
-import { price, short, usd } from "@/lib/format";
 import { BASE58_ADDRESS } from "@/lib/solana/constants";
+import { price, short, usd } from "@/lib/utils/format";
 
 export const dynamic = "force-dynamic";
 

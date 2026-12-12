@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { usd } from "@/lib/format";
 import {
   estimateTrade,
   type History,
@@ -11,8 +10,9 @@ import {
   span,
   type Trade,
   type TradeInput,
-} from "@/lib/history";
-import { loadHistory, TradeTip, useWidth } from "./PriceChart";
+} from "@/lib/analysis/chart-history";
+import { usd } from "@/lib/utils/format";
+import { loadHistory, TradeTip, useWidth } from "./price-chart";
 
 const DAY = 86_400_000;
 const ROW = 46;

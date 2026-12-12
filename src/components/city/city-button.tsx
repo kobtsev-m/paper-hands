@@ -2,10 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { PriceChart } from "@/components/chart/PriceChart";
+import { PriceChart } from "@/components/chart/price-chart";
 import type { City } from "@/lib/data/city";
-import { short } from "@/lib/format";
-import { CityPlaceholder, preloadCity, TraderCity } from "./LazyCity";
+import { short } from "@/lib/utils/format";
+import { CityPlaceholder, preloadCity, TraderCity } from "./lazy-city";
 
 const cache = new Map<string, Promise<City | null>>();
 

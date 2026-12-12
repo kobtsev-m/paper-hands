@@ -1,7 +1,6 @@
 "use client";
 
 import { type PointerEvent, useEffect, useMemo, useRef, useState } from "react";
-import { price, short, usd } from "@/lib/format";
 import {
   type ChartEvent,
   day,
@@ -15,7 +14,8 @@ import {
   span,
   type Trade,
   type TradeInput,
-} from "@/lib/history";
+} from "@/lib/analysis/chart-history";
+import { price, short, usd } from "@/lib/utils/format";
 
 const GECKO = "#8dc63f";
 const ROSE = "#fb7185";

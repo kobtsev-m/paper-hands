@@ -1,7 +1,7 @@
-import { chainOf } from "@/lib/address";
-import { short, usd } from "@/lib/format";
+import { chainOf } from "@/lib/utils/address";
+import { short, usd } from "@/lib/utils/format";
 import { hall, traderRow } from "./halls";
-import { myStats } from "./mystats";
+import { myStats } from "./my-stats";
 
 /**
  * Share cards. One slug names one moment, and the same data feeds the share page, its preview

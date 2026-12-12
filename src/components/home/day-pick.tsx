@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { TokenIcon } from "@/components/token-icon";
-import { Hover } from "@/components/ui";
+import { Hover } from "@/components/ui/primitives";
+import { TokenIcon } from "@/components/ui/token-icon";
 import type { DayPick } from "@/lib/data/halls";
-import { ago, pct, price, short, usd } from "@/lib/format";
+import { ago, pct, price, short, usd } from "@/lib/utils/format";
 
 /**
  * Paper hand of the day as one compact strip, so the halls stay in view on load. The full story

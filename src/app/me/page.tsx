@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { BoardSkeleton, WalletBoard } from "@/components/Boards";
-import { Card, ghostCls, PageHeader, StatCard } from "@/components/ui";
-import { chainOf, networkName } from "@/lib/address";
+import { BoardSkeleton, WalletBoard } from "@/components/boards/boards";
+import { Card, ghostCls, PageHeader, StatCard } from "@/components/ui/primitives";
+import { type PaperScore, paperTier } from "@/lib/analysis/paper-score";
 import { exampleWallets } from "@/lib/data/examples";
-import { type MyToken, myStats } from "@/lib/data/mystats";
-import { ago, pct, price, short, usd } from "@/lib/format";
-import { type PaperScore, paperTier } from "@/lib/paper";
-import { WalletPicker } from "./WalletPicker";
+import { type MyToken, myStats } from "@/lib/data/my-stats";
+import { chainOf, networkName } from "@/lib/utils/address";
+import { ago, pct, price, short, usd } from "@/lib/utils/format";
+import { WalletPicker } from "./wallet-picker";
 
 export const dynamic = "force-dynamic";
 

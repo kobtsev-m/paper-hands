@@ -1,5 +1,5 @@
 import "server-only";
-import type { TradeInput } from "@/lib/history";
+import type { TradeInput } from "@/lib/analysis/chart-history";
 import { getDb } from "./db";
 import { MAX_HUMAN_TRADES } from "./halls";
 

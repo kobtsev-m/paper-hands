@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Author } from "@/components/Author";
-import { NavLinks } from "@/components/NavLinks";
-import { WalletMenu } from "@/components/wallet/WalletMenu";
+import { Author } from "@/components/layout/author";
+import { NavLinks } from "@/components/layout/nav-links";
+import { WalletMenu } from "@/components/wallet/wallet-menu";
 import { WalletProvider } from "@/lib/wallet/provider";
 import "./globals.css";
 

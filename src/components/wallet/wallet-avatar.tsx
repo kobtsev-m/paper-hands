@@ -1,4 +1,4 @@
-import { walletHues } from "@/lib/address";
+import { walletHues } from "@/lib/utils/address";
 
 /** A small gradient disc that is unique per address. */
 export function WalletAvatar({ address, size = 20 }: { address: string; size?: number }) {
