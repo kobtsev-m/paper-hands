@@ -4,7 +4,6 @@ import type { ReactNode } from "react";
 import { Author } from "@/components/Author";
 import { NavLinks } from "@/components/NavLinks";
 import { WalletMenu } from "@/components/wallet/WalletMenu";
-import { nav } from "@/lib/nav";
 import { WalletProvider } from "@/lib/wallet/provider";
 import "./globals.css";
 
@@ -60,7 +59,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               <WalletMenu />
             </div>
           </header>
-          <main className="mx-auto w-full max-w-5xl flex-1 space-y-8 px-4 py-6 sm:px-5 sm:py-10">
+          <main className="mx-auto min-h-[calc(100svh-3rem)] w-full max-w-5xl flex-1 space-y-8 px-4 py-6 sm:px-5 sm:py-10">
             {children}
           </main>
           <Footer />
@@ -72,68 +71,31 @@ export default function RootLayout({ children }: { children: ReactNode }) {
 
 function Footer() {
   return (
-    <footer className="mt-16 border-t border-zinc-800/80 bg-zinc-950">
-      <div className="mx-auto grid max-w-5xl gap-8 px-4 py-10 text-sm sm:px-5 sm:grid-cols-[1.4fr_1fr_1.4fr]">
-        <div className="space-y-3">
+    <footer className="border-t border-zinc-800/80 bg-zinc-950">
+      <div className="mx-auto max-w-5xl space-y-3 px-4 py-6 text-sm sm:px-5">
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
           <p className="flex items-center gap-2 font-semibold">
             <Logo /> Paper Hands
+            <span className="hidden font-normal text-zinc-500 sm:inline">
+              Real wallets, real outcomes.
+            </span>
           </p>
-          <p className="max-w-xs text-zinc-400">
-            Real wallets, real outcomes. See who sold too early, who cashed out, and how your own
-            trades stack up.
-          </p>
-          <p className="text-xs text-zinc-500">
-            Built for the CoinGecko x Superteam hackathon, Consumer track.
-          </p>
-        </div>
-        <div className="space-y-2">
-          <p className="text-xs font-medium tracking-wide text-zinc-500 uppercase">Explore</p>
-          <ul className="space-y-1.5">
-            {[
-              ["/?tab=regret", "Hall of Regret"],
-              ["/?tab=joy", "Hall of Joy"],
-              ["/?tab=bags", "Bag holders"],
-              ["/?tab=deals", "Recent deals"],
-              ...nav.slice(1).map((n) => [n.href, n.label]),
-            ].map(([href, label]) => (
-              <li key={href}>
-                <Link href={href} className="text-zinc-300 transition-colors hover:text-gecko">
-                  {label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div className="space-y-2">
-          <p className="text-xs font-medium tracking-wide text-zinc-500 uppercase">Data</p>
-          <ul className="space-y-1.5 text-zinc-400">
-            <li>
-              CoinGecko onchain API: top traders, wallet PnL, trades, OHLCV, token info and prices
-            </li>
-            <li>Solana RPC: mint and freeze authority checks</li>
-            <li>
-              Trade dates are estimated from CoinGecko's average buy and sell prices. Amounts are
-              CoinGecko's own.
-            </li>
-          </ul>
-          <p className="pt-1 text-xs text-zinc-500">
-            Price and onchain data by{" "}
-            <a
-              className="text-gecko underline-offset-2 hover:underline"
-              href="https://www.coingecko.com"
-              target="_blank"
-              rel="noreferrer"
-            >
-              CoinGecko
-            </a>
-            . Not financial advice.
-          </p>
-        </div>
-      </div>
-      <div className="border-t border-zinc-800/80">
-        <div className="mx-auto max-w-5xl px-4 py-4 sm:px-5">
           <Author />
         </div>
+        <p className="max-w-3xl text-xs leading-relaxed text-zinc-500">
+          Built for the CoinGecko x Superteam hackathon, Consumer track. Data from the CoinGecko
+          onchain API (top traders, wallet PnL, trades, OHLCV, prices) and Solana RPC (mint and
+          freeze checks). Trade dates are estimated from average prices. Price and onchain data by{" "}
+          <a
+            className="text-gecko underline-offset-2 hover:underline"
+            href="https://www.coingecko.com"
+            target="_blank"
+            rel="noreferrer"
+          >
+            CoinGecko
+          </a>
+          . Not financial advice.
+        </p>
       </div>
     </footer>
   );
