@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { Author } from "@/components/Author";
 import { NavLinks } from "@/components/NavLinks";
 import { WalletMenu } from "@/components/wallet/WalletMenu";
 import { nav } from "@/lib/nav";
@@ -127,6 +128,11 @@ function Footer() {
             </a>
             . Not financial advice.
           </p>
+        </div>
+      </div>
+      <div className="border-t border-zinc-800/80">
+        <div className="mx-auto max-w-5xl px-4 py-4 sm:px-5">
+          <Author />
         </div>
       </div>
     </footer>
