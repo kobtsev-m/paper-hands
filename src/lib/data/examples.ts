@@ -28,6 +28,9 @@ const EVM_EXAMPLE: ExampleWallet = {
   image: "https://coin-images.coingecko.com/coins/images/279/large/ethereum.png",
 };
 
+/** CoinGecko icons that are near black and vanish on a dark chip: show initials instead. */
+const DARK_ICONS = new Set(["FARTCOIN"]);
+
 /** The biggest tracked tokens by market cap, plus USDC as the calm baseline. */
 export async function exampleTokens(limit = 11): Promise<ExampleToken[]> {
   const db = getDb();
@@ -40,7 +43,12 @@ export async function exampleTokens(limit = 11): Promise<ExampleToken[]> {
     )
     .bind(limit)
     .all<ExampleToken>();
-  return [USDC, ...results.filter((t) => t.address !== USDC.address)];
+  return [
+    USDC,
+    ...results
+      .filter((t) => t.address !== USDC.address)
+      .map((t) => (t.symbol && DARK_ICONS.has(t.symbol.toUpperCase()) ? { ...t, image: null } : t)),
+  ];
 }
 
 /** The top wallet of each hall, so anyone can try wallet stats without their own wallet. */

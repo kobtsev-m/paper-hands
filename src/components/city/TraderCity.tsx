@@ -670,7 +670,8 @@ export default function TraderCity({
           </div>
         ) : null}
         <p className="pointer-events-none absolute bottom-3 left-3 text-xs text-zinc-400">
-          Drag to turn, scroll to zoom
+          <span className="on-mouse">Drag to turn, scroll to zoom</span>
+          <span className="on-touch">Drag to turn, pinch to zoom</span>
         </p>
         {moved ? (
           <button

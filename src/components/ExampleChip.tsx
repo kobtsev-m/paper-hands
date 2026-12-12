@@ -10,10 +10,17 @@ export function chipCls(active = false) {
 export function ChipIcon({ src, text }: { src: string | null; text: string }): ReactNode {
   if (!src || src === "missing.png")
     return (
-      <span className="grid size-5 shrink-0 place-items-center rounded-full bg-zinc-800 text-[9px] text-zinc-400">
+      <span className="grid size-5 shrink-0 place-items-center rounded-full bg-gecko/20 text-[9px] font-semibold text-gecko">
         {text.slice(0, 2)}
       </span>
     );
-  // biome-ignore lint/performance/noImgElement: small remote token icons from CoinGecko
-  return <img src={src} alt="" className="size-5 shrink-0 rounded-full" loading="lazy" />;
+  return (
+    // biome-ignore lint/performance/noImgElement: small remote token icons from CoinGecko
+    <img
+      src={src}
+      alt=""
+      className="size-5 shrink-0 rounded-full ring-1 ring-white/10"
+      loading="lazy"
+    />
+  );
 }

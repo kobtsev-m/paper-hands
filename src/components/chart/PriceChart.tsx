@@ -598,13 +598,15 @@ export function PriceChart({
                 onPointerLeave={() => setListHover(null)}
                 onFocus={() => setListHover(t.id)}
                 onBlur={() => setListHover(null)}
-                className={`flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-zinc-800/70 focus-visible:outline-2 focus-visible:outline-gecko ${t.id === activeId ? "bg-zinc-800/70" : ""}`}
+                className={`flex w-full flex-wrap items-center gap-x-3 gap-y-0.5 rounded-lg px-2 py-1.5 text-left sm:flex-nowrap transition-colors hover:bg-zinc-800/70 focus-visible:outline-2 focus-visible:outline-gecko ${t.id === activeId ? "bg-zinc-800/70" : ""}`}
               >
                 <span
                   className={`size-2 shrink-0 rounded-full ${t.realized >= 0 ? "bg-gecko" : "bg-rose-400"}`}
                 />
-                <span className="w-28 truncate font-mono text-xs text-zinc-200">{who(t)}</span>
-                <span className="flex-1 text-xs text-zinc-400">
+                <span className="min-w-0 flex-1 truncate font-mono text-xs text-zinc-200 sm:w-28 sm:flex-none">
+                  {who(t)}
+                </span>
+                <span className="order-last w-full pl-5 text-xs text-zinc-400 sm:order-none sm:w-auto sm:flex-1 sm:pl-0">
                   {t.holding ? `from ${day(t.buyAt)}, still holding` : span(t.buyAt, t.sellAt)}
                 </span>
                 <span
@@ -613,7 +615,7 @@ export function PriceChart({
                   {usd(t.realized, { sign: true })}
                 </span>
                 {t.missed > 0 ? (
-                  <span className="w-24 text-right text-xs tabular-nums text-rose-300">
+                  <span className="whitespace-nowrap text-right text-xs tabular-nums text-rose-300 sm:min-w-24">
                     {usd(t.missed)} missed
                   </span>
                 ) : null}

@@ -50,8 +50,9 @@ body {
   margin: 0;
   height: 100dvh;
   max-height: 100dvh;
-  width: min(100vw, 52rem);
-  max-width: 100vw;
+  /* 100% of the viewport without any scrollbar, so the sheet never slides off the left edge. */
+  width: min(100%, 52rem);
+  max-width: 100%;
   padding: 0;
   border: 0;
   border-left: 1px solid var(--color-zinc-800);
@@ -367,5 +368,18 @@ body {
   .card-rise,
   .card-shine {
     animation: none;
+  }
+}
+
+/* Words for touch screens vs mouse: show the one that fits the device. */
+.on-touch {
+  display: none;
+}
+@media (hover: none) and (pointer: coarse) {
+  .on-touch {
+    display: inline;
+  }
+  .on-mouse {
+    display: none;
   }
 }

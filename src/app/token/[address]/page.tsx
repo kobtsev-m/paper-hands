@@ -87,8 +87,8 @@ export default async function TokenPage({ params }: { params: Promise<{ address:
           {trades.length ? (
             <>
               <p className="text-sm text-zinc-400">
-                Each line runs from a trader's buy to their sell. Hover one to see the dates, the
-                money, and how it ranks against the others.
+                Each line runs from a trader's buy to their sell. Hover or tap one to see the dates,
+                the money, and how it ranks against the others.
               </p>
               <EstimateNote className="mt-2" align="start" />
             </>
@@ -108,7 +108,8 @@ export default async function TokenPage({ params }: { params: Promise<{ address:
           <div>
             <h2 className="font-semibold">Every top trader, as a city</h2>
             <p className="text-sm text-zinc-400">
-              One tower per trader. Hover a tower for the numbers, click it to open the wallet.
+              One tower per trader. Hover or tap a tower for the numbers, click it to open the
+              wallet.
             </p>
           </div>
           <LazyCity city={city} />
