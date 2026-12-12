@@ -1,7 +1,12 @@
 import { PageHeader } from "@/components/ui";
+import { exampleTokens } from "@/lib/data/examples";
+import { MINTS } from "@/lib/solana/constants";
 import { Alerts } from "./Alerts";
 
-export default function Page() {
+export const dynamic = "force-dynamic";
+
+export default async function Page() {
+  const examples = (await exampleTokens().catch(() => [])).filter((t) => t.address !== MINTS.USDC);
   return (
     <>
       <PageHeader
@@ -9,7 +14,7 @@ export default function Page() {
         title="Rug alert"
         sub="Watch the tokens you hold. We check the price, the money in the pools, big wallets selling, holder concentration and who can mint more."
       />
-      <Alerts />
+      <Alerts examples={examples} />
     </>
   );
 }

@@ -53,23 +53,61 @@ declare global {
 
 const KEY = "ph.wallet";
 
+/** Fallback icons for Solana wallets that inject a provider but no icon. */
+const SOL_ICONS: Record<string, string> = {
+  Phantom: "/wallets/phantom.svg",
+  Backpack: "/wallets/backpack.svg",
+  Solflare: "/wallets/solflare.svg",
+};
+
+/**
+ * Icons that Solana wallets publish through the Wallet Standard. Wallets register either when the
+ * app announces itself or by announcing themselves later, so both events are handled.
+ */
+const standardIcons = new Map<string, string>();
+type StdWallet = { name?: string; icon?: string };
+function listenForStandardWallets(onChange: () => void): () => void {
+  const api = {
+    register: (...wallets: StdWallet[]) => {
+      for (const w of wallets) if (w?.name && w.icon) standardIcons.set(w.name, w.icon);
+      onChange();
+      return () => {};
+    },
+  };
+  const onRegister = (e: Event) => {
+    const cb = (e as CustomEvent<(a: typeof api) => void>).detail;
+    if (typeof cb === "function") cb(api);
+  };
+  window.addEventListener("wallet-standard:register-wallet", onRegister);
+  try {
+    window.dispatchEvent(new CustomEvent("wallet-standard:app-ready", { detail: api }));
+  } catch {
+    // Older browsers: the fallback icons are used.
+  }
+  return () => window.removeEventListener("wallet-standard:register-wallet", onRegister);
+}
+
+function solIcon(name: string): string | undefined {
+  return standardIcons.get(name) ?? SOL_ICONS[name];
+}
+
 function solanaProviders(): Array<{ option: WalletOption; provider: SolanaProvider }> {
   if (typeof window === "undefined") return [];
   const out: Array<{ option: WalletOption; provider: SolanaProvider }> = [];
   const phantom = window.phantom?.solana ?? (window.solana?.isPhantom ? window.solana : undefined);
   if (phantom)
     out.push({
-      option: { id: "sol:phantom", name: "Phantom", chain: "solana" },
+      option: { id: "sol:phantom", name: "Phantom", chain: "solana", icon: solIcon("Phantom") },
       provider: phantom,
     });
   if (window.backpack)
     out.push({
-      option: { id: "sol:backpack", name: "Backpack", chain: "solana" },
+      option: { id: "sol:backpack", name: "Backpack", chain: "solana", icon: solIcon("Backpack") },
       provider: window.backpack,
     });
   if (window.solflare)
     out.push({
-      option: { id: "sol:solflare", name: "Solflare", chain: "solana" },
+      option: { id: "sol:solflare", name: "Solflare", chain: "solana", icon: solIcon("Solflare") },
       provider: window.solflare,
     });
   if (!out.length && window.solana)
@@ -108,6 +146,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   // Discover wallets. Solana extensions inject before load; EIP-6963 wallets answer a request event.
   useEffect(() => {
     setSol(solanaProviders());
+    const stopStandard = listenForStandardWallets(() => setSol(solanaProviders()));
     const found = new Map<string, { option: WalletOption; provider: Eip1193 }>();
     const onAnnounce = (e: Event) => {
       const d = (
@@ -138,6 +177,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     }, 400);
     return () => {
       window.removeEventListener("eip6963:announceProvider", onAnnounce);
+      stopStandard();
       clearTimeout(t);
     };
   }, []);

@@ -157,6 +157,8 @@ body {
   content: "";
   position: absolute;
   inset: -10px 0;
+  /* Hover bridge only: keep it under the panel's content so buttons inside stay clickable. */
+  z-index: -1;
 }
 @media (hover: hover) and (pointer: fine) {
   .hc:hover > .hc-panel {

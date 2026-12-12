@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { ChipIcon, chipCls } from "@/components/ExampleChip";
 import { TokenIcon } from "@/components/token-icon";
 import { buttonCls, Card, ghostCls, inputCls } from "@/components/ui";
 import type { AlertLevel, TokenAlert } from "@/lib/data/alerts";
+import type { ExampleToken } from "@/lib/data/examples";
 import { useWatchlist } from "@/lib/watchlist";
 
 const BASE58 = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
@@ -22,7 +24,7 @@ const dot: Record<AlertLevel, string> = {
 
 const REFRESH_MS = 5 * 60 * 1000;
 
-export function Alerts() {
+export function Alerts({ examples }: { examples: ExampleToken[] }) {
   const { list, ready, add, remove } = useWatchlist();
   const [input, setInput] = useState("");
   const [alerts, setAlerts] = useState<TokenAlert[]>([]);
@@ -58,6 +60,8 @@ export function Alerts() {
   }, [key]);
 
   const byAddress = new Map(alerts.map((a) => [a.address, a]));
+  const watched = new Set(list.map((w) => w.address));
+  const suggestions = examples.filter((x) => !watched.has(x.address));
 
   return (
     <div className="space-y-4">
@@ -83,10 +87,28 @@ export function Alerts() {
         </button>
       </form>
 
+      {ready && list.length < 8 && suggestions.length > 0 ? (
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          {suggestions.map((x) => (
+            <button
+              key={x.address}
+              type="button"
+              className={chipCls()}
+              onClick={() => add({ address: x.address, symbol: x.symbol })}
+            >
+              <ChipIcon src={x.image} text={x.symbol} />
+              {x.symbol}
+              <span className="text-zinc-500">+</span>
+            </button>
+          ))}
+        </div>
+      ) : null}
+
       {ready && list.length === 0 ? (
         <Card>
           <p className="text-sm text-zinc-400">
-            Nothing on your watchlist yet. Add a token you hold, or open any token from the{" "}
+            Nothing on your watchlist yet. Tap a coin above, paste a token you hold, or open any
+            token from the{" "}
             <Link href="/" className="text-gecko hover:underline">
               halls
             </Link>{" "}
