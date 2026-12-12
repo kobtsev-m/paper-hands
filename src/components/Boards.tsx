@@ -136,7 +136,7 @@ export async function WalletBoard() {
       />
       <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
         {cards.map((c) => {
-          const sym = c.symbol ? `$${c.symbol}` : "it";
+          const sym = c.symbol ? `$${c.symbol.replace(/^\$/, "")}` : "it";
           return (
             <PickButton key={c.wallet} value={c.wallet} className={cardCls}>
               <TokenIcon src={c.image} symbol={c.symbol} />
@@ -151,7 +151,7 @@ export async function WalletBoard() {
                 </span>
                 <span className="mt-0.5 block truncate text-xs text-zinc-400">
                   {c.kind === "early"
-                    ? `Sold ${sym} for ${usd(c.got)}, worth ${usd(c.worth)} today`
+                    ? `${sym} sold for ${usd(c.got)}, now ${usd(c.worth)}`
                     : `Took ${usd(c.realized)} profit on ${sym}`}
                 </span>
               </span>
