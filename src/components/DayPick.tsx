@@ -26,7 +26,7 @@ export function PaperHandOfDay({ pick }: { pick: DayPick }) {
           className="min-w-0 flex-1 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-gecko/60"
         >
           <Hover
-            width="w-80"
+            width="w-full sm:w-80"
             content={
               <>
                 <p className="font-medium text-zinc-100">
@@ -46,7 +46,7 @@ export function PaperHandOfDay({ pick }: { pick: DayPick }) {
               <span className="min-w-0">
                 <span className="font-mono">{pick.wallet ? short(pick.wallet) : "A wallet"}</span>{" "}
                 sold {usd(pick.volume_usd)} of {sym} {ago(pick.ts)}.{" "}
-                <span className="whitespace-nowrap">
+                <span className="sm:whitespace-nowrap">
                   <span className="font-semibold tabular-nums text-rose-300">
                     {usd(-pick.outcome_usd)}
                   </span>{" "}
