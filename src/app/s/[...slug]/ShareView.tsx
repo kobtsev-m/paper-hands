@@ -1,7 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { buttonCls, ghostCls } from "@/components/ui";
+import { buttonCls } from "@/components/ui";
+
+const outline =
+  "rounded-xl border border-zinc-700 px-4 py-3 text-sm text-zinc-200 transition hover:border-zinc-500";
+
 import type { ShareCard } from "@/lib/data/share";
 import { usd } from "@/lib/format";
 
@@ -110,10 +114,10 @@ export function ShareView({ card, path, image }: { card: ShareCard; path: string
         >
           {copied ? "Link copied" : "Copy link"}
         </button>
-        <a className={ghostCls} href={tweet} target="_blank" rel="noopener noreferrer">
+        <a className={outline} href={tweet} target="_blank" rel="noopener noreferrer">
           Share on X
         </a>
-        <a className={ghostCls} href={`${image}?download=1`} download>
+        <a className={outline} href={`${image}?download=1`} download>
           Download image
         </a>
       </div>

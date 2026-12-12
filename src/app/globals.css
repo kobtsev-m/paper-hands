@@ -205,15 +205,14 @@ body {
 .hero-tag-sold,
 .hero-tag-top {
   opacity: 0;
-  animation: 7s ease infinite;
 }
 .hero-sold,
 .hero-tag-sold {
-  animation-name: hero-in-sold;
+  animation: hero-in-sold 7s ease infinite;
 }
 .hero-top,
 .hero-tag-top {
-  animation-name: hero-in-top;
+  animation: hero-in-top 7s ease infinite;
 }
 .hero-pulse {
   transform-box: fill-box;

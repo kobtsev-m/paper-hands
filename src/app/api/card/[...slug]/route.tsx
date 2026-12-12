@@ -58,10 +58,18 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
             ) : null}
             <div style={{ display: "flex", color: "#d4d4d8" }}>{card.kicker}</div>
           </div>
-          <div style={{ display: "flex", fontSize: 150, fontWeight: 700, color: accent }}>
+          <div
+            style={{
+              display: "flex",
+              fontSize: 120,
+              fontWeight: 700,
+              color: accent,
+              lineHeight: 1.05,
+            }}
+          >
             {card.value}
           </div>
-          <div style={{ display: "flex", fontSize: 30, color: "#a1a1aa", maxWidth: 1000 }}>
+          <div style={{ display: "flex", fontSize: 28, color: "#a1a1aa", maxWidth: 1070 }}>
             {card.caption}
           </div>
         </div>
