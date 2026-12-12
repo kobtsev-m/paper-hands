@@ -23,7 +23,7 @@ export function PaperHandOfDay({ pick }: { pick: DayPick }) {
 
         <div
           tabIndex={0}
-          className="min-w-0 flex-1 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-gecko/60"
+          className="min-w-0 flex-1 basis-full rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-gecko/60 sm:basis-0"
         >
           <Hover
             width="w-full sm:w-80"
