@@ -143,7 +143,8 @@ export function StatCard({
       tabIndex={0}
       className="rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-gecko/60"
     >
-      <Hover content={hint} align={align} className="h-full">
+      {/* On a phone the window stays within its own card, so it never spills off the screen. */}
+      <Hover content={hint} align={align} className="h-full" width="w-full sm:w-72">
         {body}
       </Hover>
     </div>
