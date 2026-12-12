@@ -46,56 +46,60 @@ export default async function Home({
 
   return (
     <>
-      <Hero top={top} />
-      {pick ? <PaperHandOfDay pick={pick} /> : null}
+      <div className="space-y-3">
+        <Hero top={top} />
+        {pick ? <PaperHandOfDay pick={pick} /> : null}
+      </div>
 
-      <form action="/#halls" id="halls" className="flex scroll-mt-24 gap-2">
-        <input type="hidden" name="tab" value={tab} />
-        <input
-          name="q"
-          defaultValue={q}
-          placeholder="Search a wallet, a name, or a token like WIF"
-          className={inputCls}
-        />
-        {q ? (
-          <Link
-            href={href(tab).replace(/&q=.*/, "")}
-            className="self-center px-2 text-sm text-zinc-400"
-          >
-            Clear
-          </Link>
-        ) : null}
-      </form>
+      <div className="space-y-4">
+        <form action="/#halls" id="halls" className="flex scroll-mt-24 gap-2">
+          <input type="hidden" name="tab" value={tab} />
+          <input
+            name="q"
+            defaultValue={q}
+            placeholder="Search a wallet, a name, or a token like WIF"
+            className={inputCls}
+          />
+          {q ? (
+            <Link
+              href={href(tab).replace(/&q=.*/, "")}
+              className="self-center px-2 text-sm text-zinc-400"
+            >
+              Clear
+            </Link>
+          ) : null}
+        </form>
 
-      <nav className="flex flex-wrap gap-2">
-        {TABS.map((t) => (
-          <Link
-            key={t.id}
-            href={href(t.id)}
-            className={`rounded-full px-3 py-1.5 text-sm transition ${t.id === tab ? "bg-gecko font-semibold text-zinc-950" : "border border-zinc-700 text-zinc-300 hover:border-zinc-500"}`}
-          >
-            {t.label}
-          </Link>
-        ))}
-      </nav>
+        <nav className="flex flex-wrap gap-2">
+          {TABS.map((t) => (
+            <Link
+              key={t.id}
+              href={href(t.id)}
+              className={`rounded-full px-3 py-1.5 text-sm transition ${t.id === tab ? "bg-gecko font-semibold text-zinc-950" : "border border-zinc-700 text-zinc-300 hover:border-zinc-500"}`}
+            >
+              {t.label}
+            </Link>
+          ))}
+        </nav>
 
-      <section className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-sm text-zinc-400">{active.blurb}</p>
-          {tab !== "deals" ? <EstimateNote /> : null}
-        </div>
-        {empty ? (
-          <div className="rounded-2xl border border-dashed border-zinc-700 p-8 text-center text-sm text-zinc-400">
-            {q
-              ? `Nothing matches "${q}" yet.`
-              : "Collecting data from CoinGecko. New tokens are added every few minutes."}
+        <section className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-sm text-zinc-400">{active.blurb}</p>
+            {tab !== "deals" ? <EstimateNote /> : null}
           </div>
-        ) : tab === "deals" ? (
-          <DealList rows={deals} />
-        ) : (
-          <HallList kind={tab as Hall} rows={rows} />
-        )}
-      </section>
+          {empty ? (
+            <div className="rounded-2xl border border-dashed border-zinc-700 p-8 text-center text-sm text-zinc-400">
+              {q
+                ? `Nothing matches "${q}" yet.`
+                : "Collecting data from CoinGecko. New tokens are added every few minutes."}
+            </div>
+          ) : tab === "deals" ? (
+            <DealList rows={deals} />
+          ) : (
+            <HallList kind={tab as Hall} rows={rows} />
+          )}
+        </section>
+      </div>
 
       <footer className="space-y-1 text-xs text-zinc-500">
         {status ? (

@@ -17,7 +17,7 @@ export function Hero({ top }: { top: HallRow | null }) {
   return (
     <header className="relative overflow-hidden rounded-3xl border border-zinc-800 bg-zinc-950">
       <div className="hero-grid pointer-events-none absolute inset-0" aria-hidden />
-      <div className="relative grid items-center gap-6 p-6 sm:p-8 md:grid-cols-[1fr_1.1fr]">
+      <div className="relative grid items-center gap-5 p-5 sm:px-8 sm:py-6 md:grid-cols-[1fr_1.1fr]">
         <div className="space-y-4">
           <p className="text-sm font-medium text-gecko">
             CoinGecko onchain data, real Solana wallets
@@ -48,7 +48,7 @@ export function Hero({ top }: { top: HallRow | null }) {
         <figure className="relative">
           <svg
             viewBox="0 0 600 240"
-            className="h-auto w-full"
+            className="h-auto max-h-52 w-full"
             role="img"
             aria-label={`Someone sold ${sym} for ${sold}. At the all-time high, the same tokens were worth ${atTop}.`}
           >
