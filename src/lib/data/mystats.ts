@@ -1,4 +1,5 @@
 import "server-only";
+import { type AddressChain, chainOf } from "@/lib/address";
 import { MINTS } from "@/lib/solana/constants";
 import { num } from "@/pipeline/parse";
 import { getDb } from "./db";
@@ -10,6 +11,8 @@ import { cgLive } from "./live";
  */
 
 export interface MyToken {
+  /** CoinGecko onchain network id, like solana, eth or base. */
+  network: string;
   address: string;
   symbol: string;
   name: string;
@@ -39,6 +42,9 @@ export interface MyStats {
   rows: MyToken[];
   compare: Compare | null;
   checkedAt: number;
+  chain: AddressChain;
+  /** Networks CoinGecko found trades on, with their PnL. */
+  networks: Array<{ network: string; realized: number; tokens: number }>;
 }
 
 export interface Compare {
@@ -55,21 +61,50 @@ const SKIP = new Set<string>([
   "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB", // USDT
 ]);
 
+/** On EVM chains: stablecoins and wrapped gas tokens, matched by symbol. */
+const SKIP_SYMBOLS = new Set([
+  "USDC",
+  "USDT",
+  "DAI",
+  "USDE",
+  "USDS",
+  "FDUSD",
+  "PYUSD",
+  "USDBC",
+  "USDC.E",
+  "WETH",
+  "ETH",
+  "WBNB",
+  "WPOL",
+  "WMATIC",
+  "WAVAX",
+]);
+
+/**
+ * EVM networks asked in one call (CoinGecko needs one VM family per request). If CoinGecko
+ * rejects the wider list, the narrower ones are tried.
+ */
+const EVM_NETWORKS = [
+  "eth,base,arbitrum,bsc,polygon_pos,optimism,avax",
+  "eth,base,arbitrum",
+  "eth",
+];
+
 type Json = Record<string, unknown>;
 
-async function pricesNow(addresses: string[]): Promise<Record<string, number>> {
+async function pricesNow(network: string, addresses: string[]): Promise<Record<string, number>> {
   const out: Record<string, number> = {};
   for (let i = 0; i < addresses.length; i += 30) {
     const chunk = addresses.slice(i, i + 30);
     const r = await cgLive<Json>(
-      `/onchain/simple/networks/solana/token_price/${chunk.join(",")}`,
+      `/onchain/simple/networks/${network}/token_price/${chunk.join(",")}`,
       5 * 60 * 1000,
     );
     const map = (r.data?.data as Json | undefined)?.attributes as Json | undefined;
     const prices = (map?.token_prices ?? {}) as Record<string, unknown>;
     for (const [k, v] of Object.entries(prices)) {
       const n = num(v);
-      if (n !== null) out[k] = n;
+      if (n !== null) out[k.toLowerCase()] = n;
     }
   }
   return out;
@@ -103,16 +138,24 @@ async function compare(winRate: number | null, realized: number) {
 }
 
 export async function myStats(wallet: string): Promise<MyStats | null> {
-  const r = await cgLive<Json>(
-    `/onchain/wallets/${wallet}/pnl?networks=solana&per_page=100`,
-    10 * 60 * 1000,
-  );
+  const chain = chainOf(wallet);
+  if (!chain) return null;
+  const tries = chain === "solana" ? ["solana"] : EVM_NETWORKS;
+  let r: { data: Json | null; at: number } = { data: null, at: Date.now() };
+  for (const networks of tries) {
+    r = await cgLive<Json>(
+      `/onchain/wallets/${wallet}/pnl?networks=${networks}&per_page=100`,
+      10 * 60 * 1000,
+    );
+    if (r.data) break;
+  }
   const attrs = (r.data?.data as Json | undefined)?.attributes as Json | undefined;
   if (!attrs) return null;
   const stats = Array.isArray(attrs.token_stats) ? (attrs.token_stats as Json[]) : [];
   const base = stats
-    .filter((s) => typeof s.address === "string" && !SKIP.has(s.address as string))
+    .filter((s) => typeof s.address === "string")
     .map((s) => ({
+      network: String(s.network ?? (chain === "solana" ? "solana" : "eth")),
       address: s.address as string,
       symbol: String(s.symbol ?? "").replace(/^\$/, ""),
       name: String(s.name ?? ""),
@@ -123,16 +166,37 @@ export async function myStats(wallet: string): Promise<MyStats | null> {
       sellAmount: num(s.total_sell_token_amount) ?? 0,
       avgBuy: num(s.average_buy_price_usd),
       avgSell: num(s.average_sell_price_usd),
-    }));
-  const prices = await pricesNow(base.filter((b) => b.sellAmount > 0).map((b) => b.address));
+    }))
+    .filter((b) =>
+      chain === "solana" ? !SKIP.has(b.address) : !SKIP_SYMBOLS.has(b.symbol.toUpperCase()),
+    );
+  const byNetwork = new Map<string, string[]>();
+  for (const b of base) {
+    if (b.sellAmount <= 0) continue;
+    byNetwork.set(b.network, [...(byNetwork.get(b.network) ?? []), b.address]);
+  }
+  const prices: Record<string, number> = {};
+  await Promise.all(
+    [...byNetwork].map(async ([network, addrs]) => {
+      const p = await pricesNow(network, addrs).catch(() => ({}));
+      for (const [k, v] of Object.entries(p)) prices[`${network}:${k}`] = v;
+    }),
+  );
   const rows: MyToken[] = base.map((b) => {
-    const p = prices[b.address] ?? null;
+    const p = prices[`${b.network}:${b.address.toLowerCase()}`] ?? null;
     return {
       ...b,
       priceNow: p,
       missed: p === null || b.sellAmount <= 0 ? null : b.sellAmount * p - b.sellUsd,
     };
   });
+  const networks = (Array.isArray(attrs.networks) ? (attrs.networks as Json[]) : [])
+    .map((n) => ({
+      network: String(n.network ?? ""),
+      realized: num(n.realized_pnl_usd) ?? 0,
+      tokens: num(n.tokens) ?? 0,
+    }))
+    .filter((n) => n.network && n.tokens > 0);
 
   const closed = rows.filter((x) => x.sellUsd > 0);
   const wins = closed.filter((x) => x.realized > 0).length;
@@ -157,5 +221,7 @@ export async function myStats(wallet: string): Promise<MyStats | null> {
     rows: sorted,
     compare: await compare(winRate, realized).catch(() => null),
     checkedAt: r.at,
+    chain,
+    networks,
   };
 }

@@ -1,4 +1,4 @@
-import { Attribution, PageHeader } from "@/components/ui";
+import { PageHeader } from "@/components/ui";
 import { Alerts } from "./Alerts";
 
 export default function Page() {
@@ -10,7 +10,6 @@ export default function Page() {
         sub="Watch the tokens you hold. We check the price, the money in the pools, big wallets selling, holder concentration and who can mint more."
       />
       <Alerts />
-      <Attribution />
     </>
   );
 }

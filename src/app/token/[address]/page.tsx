@@ -4,7 +4,7 @@ import { PriceChart } from "@/components/chart/PriceChart";
 import { LazyCity } from "@/components/city/LazyCity";
 import { DealList, HallList } from "@/components/hall-list";
 import { TokenIcon } from "@/components/token-icon";
-import { Attribution, buttonCls, Card } from "@/components/ui";
+import { buttonCls, Card } from "@/components/ui";
 import { WatchButton } from "@/components/watch-button";
 import { tokenCity } from "@/lib/data/city";
 import { hall, recentDeals, tokenRow } from "@/lib/data/halls";
@@ -133,7 +133,6 @@ export default async function TokenPage({ params }: { params: Promise<{ address:
           Traders updated {ago(t.traders_at)}.{t.note ? ` ${t.note}.` : ""}
         </p>
       )}
-      <Attribution />
     </>
   );
 }

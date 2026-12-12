@@ -186,3 +186,23 @@ export async function tokenRow(address: string): Promise<TokenRow | null> {
   if (!db) return null;
   return db.prepare("SELECT * FROM tokens WHERE address = ?").bind(address).first<TokenRow>();
 }
+
+/** One wallet's position on one token, with each hall's headline number. */
+export async function traderRow(
+  wallet: string,
+  token: string,
+): Promise<(HallRow & { regret: number; total: number }) | null> {
+  const db = getDb();
+  if (!db) return null;
+  const r = await db
+    .prepare(
+      `${BASE}, 0 AS score FROM traders t JOIN tokens k ON k.address = t.token
+       WHERE t.wallet = ? AND t.token = ?`,
+    )
+    .bind(wallet, token)
+    .first<HallRow>();
+  if (!r) return null;
+  const regret = (r.sell_amount ?? 0) * (r.ath_usd ?? 0) - (r.sell_usd ?? 0);
+  const total = (r.realized_pnl_usd ?? 0) + (r.unrealized_pnl_usd ?? 0);
+  return { ...r, regret, total };
+}

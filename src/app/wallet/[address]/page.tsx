@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { WalletTimeline } from "@/components/chart/WalletTimeline";
 import { LazyCity } from "@/components/city/LazyCity";
 import { TokenIcon } from "@/components/token-icon";
-import { Attribution, Card } from "@/components/ui";
+import { Card } from "@/components/ui";
 import { walletCity } from "@/lib/data/city";
 import { walletRows } from "@/lib/data/halls";
 import { walletTrades } from "@/lib/data/trades";
@@ -25,7 +25,7 @@ export default async function WalletPage({ params }: { params: Promise<{ address
   const unrealized = rows.reduce((s, r) => s + (r.unrealized_pnl_usd ?? 0), 0);
   const missed = rows.reduce((s, r) => {
     const m = (r.sell_amount ?? 0) * (r.price_usd ?? 0) - (r.sell_usd ?? 0);
-    return s + (m > 0 ? m : 0);
+    return s + Math.max(m, 0);
   }, 0);
 
   return (
@@ -106,7 +106,6 @@ export default async function WalletPage({ params }: { params: Promise<{ address
           </ol>
         </>
       )}
-      <Attribution />
     </>
   );
 }

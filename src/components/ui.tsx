@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 export function SourceBadge({ source }: { source?: "live" | "sample" }) {
   if (!source) return null;
@@ -57,3 +57,123 @@ export const buttonCls =
   "rounded-xl bg-gecko px-4 py-3 text-sm font-semibold text-zinc-950 transition hover:brightness-110 disabled:opacity-50";
 export const ghostCls =
   "rounded-xl border border-zinc-700 px-3 py-2 text-xs text-zinc-300 transition hover:border-zinc-500";
+
+const SIDE = {
+  bottom: "top-full mt-2",
+  top: "bottom-full mb-2",
+} as const;
+const ALIGN = {
+  start: "left-0",
+  end: "right-0",
+  center: "left-1/2 -translate-x-1/2",
+} as const;
+
+/**
+ * A window that opens on hover (after a short delay) or keyboard focus. Pure CSS, so it works in
+ * server components. The trigger should be focusable when it carries information.
+ */
+export function Hover({
+  children,
+  content,
+  side = "bottom",
+  align = "start",
+  className = "",
+  width = "w-72",
+}: {
+  children: ReactNode;
+  content: ReactNode;
+  side?: keyof typeof SIDE;
+  align?: keyof typeof ALIGN;
+  className?: string;
+  width?: string;
+}) {
+  const origin = `${side === "bottom" ? "top" : "bottom"} ${align === "start" ? "left" : align === "end" ? "right" : "center"}`;
+  return (
+    <div className={`hc relative ${className}`}>
+      {children}
+      <div
+        role="tooltip"
+        className={`hc-panel ${SIDE[side]} ${ALIGN[align]} ${width} rounded-xl border border-zinc-700/80 bg-zinc-900/95 p-3 text-left text-xs text-zinc-300 shadow-2xl shadow-black/50 backdrop-blur`}
+        style={
+          {
+            "--hc-origin": origin,
+            "--hc-shift": side === "bottom" ? "4px" : "-4px",
+          } as CSSProperties
+        }
+      >
+        {content}
+      </div>
+    </div>
+  );
+}
+
+/** A headline number with a hover window that says what it means and where it comes from. */
+export function StatCard({
+  label,
+  value,
+  sub,
+  tone = "",
+  hint,
+  align = "start",
+}: {
+  label: string;
+  value: string;
+  sub?: string;
+  tone?: string;
+  hint?: ReactNode;
+  align?: keyof typeof ALIGN;
+}) {
+  const body = (
+    <Card className={`h-full ${hint ? "transition-colors hover:border-zinc-600" : ""}`}>
+      <p className="flex items-center gap-1 text-xs text-zinc-500">
+        {label}
+        {hint ? (
+          <span aria-hidden className="text-zinc-600">
+            ⓘ
+          </span>
+        ) : null}
+      </p>
+      <p className={`text-xl font-semibold tabular-nums ${tone}`}>{value}</p>
+      {sub ? <p className="mt-1 text-xs text-zinc-500">{sub}</p> : null}
+    </Card>
+  );
+  if (!hint) return body;
+  return (
+    <div
+      tabIndex={0}
+      className="rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-gecko/60"
+    >
+      <Hover content={hint} align={align} className="h-full">
+        {body}
+      </Hover>
+    </div>
+  );
+}
+
+/** Says that trade dates are placed from average prices, with the reason on hover. */
+export function EstimateNote({ className = "" }: { className?: string }) {
+  return (
+    <div
+      tabIndex={0}
+      className={`inline-block rounded-full outline-none focus-visible:ring-2 focus-visible:ring-gecko/60 ${className}`}
+    >
+      <Hover
+        width="w-80"
+        content={
+          <>
+            <p className="font-medium text-zinc-100">How trade dates are estimated</p>
+            <p className="mt-1">
+              CoinGecko reports each wallet's average buy and sell price, not the date of every
+              trade. Paper Hands places each trade on the days the price matched those averages, so
+              dates are close but not exact. The dollar amounts are CoinGecko's own numbers.
+            </p>
+          </>
+        }
+      >
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/25 bg-amber-400/10 px-2.5 py-1 text-xs text-amber-200">
+          <span aria-hidden>≈</span> Dates estimated from average prices
+        </span>
+      </Hover>
+    </div>
+  );
+}

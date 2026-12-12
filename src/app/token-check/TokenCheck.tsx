@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { PriceChart } from "@/components/chart/PriceChart";
-import { Attribution, buttonCls, Card, ghostCls, inputCls, SourceBadge } from "@/components/ui";
+import { buttonCls, Card, ghostCls, inputCls, SourceBadge } from "@/components/ui";
 import { WalletButton } from "@/components/WalletButton";
 import type { Check, Level } from "@/lib/risk";
 import { DEMO_RISKY_TOKEN, MINTS } from "@/lib/solana/constants";
@@ -128,7 +128,7 @@ export function TokenCheck({ initial }: { initial?: string }) {
           </button>
         ))}
         <span className="mx-1 text-zinc-700">|</span>
-        <WalletButton onAddress={loadWallet} />
+        <WalletButton onAddress={loadWallet} chains={["solana"]} />
       </div>
 
       {holdings.length > 0 && (
@@ -197,7 +197,6 @@ export function TokenCheck({ initial }: { initial?: string }) {
           </p>
         </div>
       )}
-      <Attribution />
     </div>
   );
 }

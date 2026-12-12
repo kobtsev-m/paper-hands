@@ -22,7 +22,7 @@ export function WalletPicker({ initial }: { initial?: string }) {
           className={inputCls}
           value={value}
           onChange={(e) => setValue(e.target.value)}
-          placeholder="Paste any Solana wallet address"
+          placeholder="Paste a Solana or EVM wallet address"
         />
         <button type="submit" className={`${buttonCls} shrink-0 whitespace-nowrap`}>
           Show stats

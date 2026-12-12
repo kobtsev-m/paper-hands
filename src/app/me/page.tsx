@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { Attribution, Card, PageHeader } from "@/components/ui";
+import { Card, PageHeader } from "@/components/ui";
+import { chainOf, networkName } from "@/lib/address";
 import { type MyToken, myStats } from "@/lib/data/mystats";
 import { ago, pct, price, short, usd } from "@/lib/format";
-import { BASE58_ADDRESS } from "@/lib/solana/constants";
 import { WalletPicker } from "./WalletPicker";
 
 export const dynamic = "force-dynamic";
@@ -39,7 +39,7 @@ export default async function MePage({
 }) {
   const { wallet: raw } = await searchParams;
   const wallet = raw?.trim();
-  const valid = wallet && BASE58_ADDRESS.test(wallet) ? wallet : undefined;
+  const valid = wallet && chainOf(wallet) ? wallet : undefined;
   const s = valid ? await myStats(valid) : null;
 
   return (
@@ -47,12 +47,14 @@ export default async function MePage({
       <PageHeader
         kicker="Any wallet"
         title="Wallet stats"
-        sub="Paste any Solana wallet, yours or someone else's, to see its wins and regrets at today's prices, compared with the wallets in the halls."
+        sub="Paste any wallet, yours or someone else's, on Solana or an EVM chain like Ethereum, Base or Arbitrum. You see its wins and regrets at today's prices."
       />
       <WalletPicker initial={wallet} />
 
       {wallet && !valid ? (
-        <p className="text-sm text-rose-300">That doesn't look like a Solana wallet address.</p>
+        <p className="text-sm text-rose-300">
+          That doesn't look like a Solana or EVM wallet address.
+        </p>
       ) : null}
 
       {valid && !s ? (
@@ -66,7 +68,8 @@ export default async function MePage({
       {s && s.tokens === 0 ? (
         <Card>
           <p className="text-sm text-zinc-400">
-            No token trades found for {short(s.wallet)}. SOL and stablecoins don't count here.
+            No token trades found for {short(s.wallet)}. Gas tokens and stablecoins don't count
+            here.
           </p>
         </Card>
       ) : null}
@@ -97,7 +100,7 @@ export default async function MePage({
             />
           </div>
 
-          {s.compare ? (
+          {s.chain === "solana" && s.compare ? (
             <Card>
               <h2 className="font-semibold">
                 Compared with {s.compare.wallets.toLocaleString("en-US")} Solana traders
@@ -135,13 +138,22 @@ export default async function MePage({
 
           <ol className="divide-y divide-zinc-800 rounded-2xl border border-zinc-800 bg-zinc-900/60">
             {s.rows.slice(0, 30).map((t) => (
-              <li key={t.address} className="flex items-center gap-3 p-4 text-sm">
-                <Link
-                  href={`/token/${t.address}`}
-                  className="w-24 truncate font-medium hover:text-gecko"
-                >
-                  {t.symbol || short(t.address)}
-                </Link>
+              <li key={`${t.network}:${t.address}`} className="flex items-center gap-3 p-4 text-sm">
+                {t.network === "solana" ? (
+                  <Link
+                    href={`/token/${t.address}`}
+                    className="w-24 truncate font-medium hover:text-gecko"
+                  >
+                    {t.symbol || short(t.address)}
+                  </Link>
+                ) : (
+                  <span className="w-24 truncate font-medium">
+                    {t.symbol || short(t.address)}
+                    <span className="block text-[11px] font-normal text-zinc-500">
+                      {networkName(t.network)}
+                    </span>
+                  </span>
+                )}
                 <span className="flex-1 text-zinc-400">
                   In {usd(t.buyUsd)}, out {usd(t.sellUsd)}
                   {t.missed !== null && t.missed > 0
@@ -156,12 +168,35 @@ export default async function MePage({
               </li>
             ))}
           </ol>
+          {s.chain === "evm" ? (
+            <Card>
+              <h2 className="font-semibold">Across EVM chains</h2>
+              {s.networks.length > 0 ? (
+                <ul className="mt-2 flex flex-wrap gap-2 text-sm">
+                  {s.networks.map((n) => (
+                    <li
+                      key={n.network}
+                      className="rounded-full border border-zinc-800 bg-zinc-950 px-3 py-1 text-zinc-300"
+                    >
+                      {networkName(n.network)}: {n.tokens} tokens,{" "}
+                      <span className={n.realized >= 0 ? "text-emerald-300" : "text-rose-300"}>
+                        {usd(n.realized, { sign: true })}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+              <p className="mt-2 text-xs text-zinc-500">
+                The halls, token pages and 3D city cover Solana only, because CoinGecko's top trader
+                data is Solana only. EVM wallets get these stats, not a ranking.
+              </p>
+            </Card>
+          ) : null}
           <p className="text-xs text-zinc-500">
             Wallet data from CoinGecko, read {ago(s.checkedAt)}.
           </p>
         </>
       ) : null}
-      <Attribution />
     </>
   );
 }

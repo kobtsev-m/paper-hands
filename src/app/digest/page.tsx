@@ -1,15 +1,6 @@
-import { PageHeader } from "@/components/ui";
-import { Digest } from "./Digest";
+import { redirect } from "next/navigation";
 
+/** Retired early prototype. Kept as a redirect so old links land on the halls. */
 export default function Page() {
-  return (
-    <>
-      <PageHeader
-        kicker="Variant B"
-        title="Wallet Weekly"
-        sub="Connect a Solana wallet, or paste any address. You get your wallet's week in a few plain sentences."
-      />
-      <Digest />
-    </>
-  );
+  redirect("/");
 }

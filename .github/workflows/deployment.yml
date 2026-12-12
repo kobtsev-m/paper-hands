@@ -1,0 +1,59 @@
+# Records each Cloudflare Workers deploy as a GitHub deployment, so the repo shows
+# "production" with the live URL. Cloudflare Workers Builds does the actual deploy;
+# this workflow only waits for its check run and mirrors the result.
+name: Deployment
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**/*.md"]
+
+permissions:
+  contents: read
+  checks: read
+  deployments: write
+
+concurrency:
+  group: production
+  cancel-in-progress: false
+
+jobs:
+  production:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      SHA: ${{ github.sha }}
+      SITE: https://paper-hands.mkobtsev.workers.dev
+      CHECK: "Workers Builds: paper-hands"
+    steps:
+      - name: Wait for Cloudflare and record the deployment
+        run: |
+          set -euo pipefail
+          id=$(jq -n --arg ref "$SHA" '{ref: $ref, environment: "production", auto_merge: false, production_environment: true, required_contexts: [], description: "Cloudflare Workers"}' \
+            | gh api "repos/$REPO/deployments" -X POST --input - --jq .id)
+          status() {
+            gh api "repos/$REPO/deployments/$id/statuses" -X POST \
+              -f state="$1" -f environment=production -f environment_url="$SITE" \
+              -f log_url="${2:-}" -f description="$3" -F auto_inactive=true > /dev/null
+          }
+          status in_progress "" "Building on Cloudflare"
+          for _ in $(seq 1 100); do
+            run=$(gh api "repos/$REPO/commits/$SHA/check-runs" -f check_name="$CHECK" -X GET \
+              --jq '.check_runs[0] | select(. != null) | [.status, (.conclusion // ""), .html_url] | @tsv')
+            if [ -n "$run" ]; then
+              IFS=$'\t' read -r state conclusion url <<< "$run"
+              if [ "$state" = "completed" ]; then
+                if [ "$conclusion" = "success" ]; then
+                  status success "$url" "Live on Cloudflare Workers"
+                  exit 0
+                fi
+                status failure "$url" "Cloudflare build $conclusion"
+                exit 1
+              fi
+            fi
+            sleep 15
+          done
+          status error "" "No Cloudflare build result after 25 minutes"
+          exit 1

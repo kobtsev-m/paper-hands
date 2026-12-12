@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { DealList, HallList } from "@/components/hall-list";
-import { Attribution, inputCls } from "@/components/ui";
+import { inputCls } from "@/components/ui";
 import { type Hall, hall, pipelineStatus, recentDeals } from "@/lib/data/halls";
 import { ago } from "@/lib/format";
 
@@ -103,7 +103,6 @@ export default async function Home({
             . Addresses are shortened, and only wallets CoinGecko labels publicly get a name.
           </p>
         ) : null}
-        <Attribution />
       </footer>
     </>
   );
