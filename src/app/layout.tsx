@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { NavLinks } from "@/components/NavLinks";
 import { WalletMenu } from "@/components/wallet/WalletMenu";
+import { nav } from "@/lib/nav";
 import { WalletProvider } from "@/lib/wallet/provider";
 import "./globals.css";
 
@@ -20,13 +22,6 @@ export const metadata: Metadata = {
   },
   twitter: { card: "summary_large_image", images: ["/api/card/home"] },
 };
-
-const nav = [
-  { href: "/", label: "Halls" },
-  { href: "/token-check", label: "Before you buy" },
-  { href: "/alerts", label: "Rug alert" },
-  { href: "/me", label: "Wallet stats" },
-];
 
 function Logo() {
   return (
@@ -57,17 +52,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                 <Logo />
                 Paper Hands
               </Link>
-              <nav className="flex flex-1 flex-wrap items-center gap-4">
-                {nav.map((n) => (
-                  <Link
-                    key={n.href}
-                    href={n.href}
-                    className="text-zinc-400 transition-colors hover:text-zinc-100"
-                  >
-                    {n.label}
-                  </Link>
-                ))}
-              </nav>
+              <NavLinks />
               <WalletMenu />
             </div>
           </header>
