@@ -50,16 +50,20 @@ export async function exampleWallets(): Promise<ExampleWallet[]> {
     ["joy", "Biggest win"],
     ["bags", "Deepest bag"],
   ];
-  const rows = await Promise.all(picks.map(([kind]) => hall(kind, undefined, 1).catch(() => [])));
+  const rows = await Promise.all(picks.map(([kind]) => hall(kind, undefined, 15).catch(() => [])));
   const out: ExampleWallet[] = [];
-  rows.forEach((r, i) => {
-    const row = r[0];
-    if (row && !out.some((w) => w.wallet === row.wallet))
-      out.push({
-        wallet: row.wallet,
-        label: `${picks[i][1]}${row.symbol ? ` on ${row.symbol}` : ""}`,
-        image: row.image,
-      });
+  const tokens = new Set<string>();
+  rows.forEach((list, i) => {
+    // Top of each hall, but on a token not used yet so the examples differ.
+    const row =
+      list.find((r) => !tokens.has(r.token) && !out.some((w) => w.wallet === r.wallet)) ?? null;
+    if (!row) return;
+    tokens.add(row.token);
+    out.push({
+      wallet: row.wallet,
+      label: `${picks[i][1]}${row.symbol ? ` on ${row.symbol}` : ""}`,
+      image: row.image,
+    });
   });
   return [...out, EVM_EXAMPLE];
 }

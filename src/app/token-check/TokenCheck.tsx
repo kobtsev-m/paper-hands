@@ -112,7 +112,7 @@ export function TokenCheck({ initial, examples }: { initial?: string; examples: 
       </form>
 
       <div className="flex flex-wrap items-center gap-2 text-sm">
-        <span className="text-zinc-500">Try:</span>
+        <WalletButton onAddress={loadWallet} chains={["solana"]} />
         {examples.map((x) => (
           <button
             key={x.address}
@@ -124,11 +124,6 @@ export function TokenCheck({ initial, examples }: { initial?: string; examples: 
             {x.symbol}
           </button>
         ))}
-      </div>
-
-      <div className="flex flex-wrap items-center gap-2 text-sm">
-        <span className="text-zinc-500">Or pick one you hold:</span>
-        <WalletButton onAddress={loadWallet} chains={["solana"]} />
       </div>
 
       {holdings.length > 0 && (
