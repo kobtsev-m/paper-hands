@@ -56,7 +56,15 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
               // biome-ignore lint/performance/noImgElement: rendered to an image by Satori
               <img src={card.image} width={56} height={56} style={{ borderRadius: 28 }} alt="" />
             ) : null}
-            <div style={{ display: "flex", color: "#d4d4d8" }}>{card.kicker}</div>
+            <div
+              style={{
+                display: "flex",
+                color: "#d4d4d8",
+                whiteSpace: card.badge ? "nowrap" : "normal",
+              }}
+            >
+              {card.kicker}
+            </div>
             {card.badge ? (
               <div
                 style={{

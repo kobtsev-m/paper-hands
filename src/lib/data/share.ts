@@ -1,6 +1,5 @@
 import { chainOf } from "@/lib/address";
 import { short, usd } from "@/lib/format";
-import { paperTier } from "@/lib/paper";
 import { hall, traderRow } from "./halls";
 import { myStats } from "./mystats";
 
@@ -178,7 +177,7 @@ async function walletCard(wallet: string): Promise<ShareCard | null> {
     badge: s.paper
       ? {
           value: `${s.paper.score}/100`,
-          label: `paper hands score, ${paperTier(s.paper.score).toLowerCase()}`,
+          label: "paper hands score",
         }
       : null,
   };
