@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { WalletTimeline } from "@/components/chart/WalletTimeline";
 import { LazyCity } from "@/components/city/LazyCity";
 import { TokenIcon } from "@/components/token-icon";
-import { Card } from "@/components/ui";
+import { Card, EstimateNote, StatCard } from "@/components/ui";
 import { walletCity } from "@/lib/data/city";
 import { walletRows } from "@/lib/data/halls";
 import { walletTrades } from "@/lib/data/trades";
@@ -61,28 +61,30 @@ export default async function WalletPage({ params }: { params: Promise<{ address
       ) : (
         <>
           <div className="grid grid-cols-3 gap-3">
-            <Card>
-              <p className="text-xs text-zinc-500">Realized</p>
-              <p className="text-xl font-semibold tabular-nums">{usd(realized, { sign: true })}</p>
-            </Card>
-            <Card>
-              <p className="text-xs text-zinc-500">On paper</p>
-              <p className="text-xl font-semibold tabular-nums">
-                {usd(unrealized, { sign: true })}
-              </p>
-            </Card>
-            <Card>
-              <p className="text-xs text-zinc-500">Missed by selling</p>
-              <p
-                className={`text-xl font-semibold tabular-nums ${missed > 0 ? "text-rose-300" : "text-zinc-300"}`}
-              >
-                {usd(missed)}
-              </p>
-            </Card>
+            <StatCard
+              label="Realized"
+              value={usd(realized, { sign: true })}
+              hint="Profit or loss already taken on the tokens we track for this wallet, from CoinGecko's realized PnL."
+            />
+            <StatCard
+              label="On paper"
+              value={usd(unrealized, { sign: true })}
+              hint="What the tokens this wallet still holds are up or down at today's price."
+            />
+            <StatCard
+              label="Missed by selling"
+              value={usd(missed)}
+              tone={missed > 0 ? "text-rose-300" : "text-zinc-300"}
+              align="end"
+              hint="What the tokens it sold would be worth at today's price, minus what it got for them. Counted only where the price went up after the sale."
+            />
           </div>
           {trades.length ? (
             <section className="space-y-2">
-              <h2 className="font-semibold">When this wallet was in each token</h2>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="font-semibold">When this wallet was in each token</h2>
+                <EstimateNote />
+              </div>
               <WalletTimeline trades={trades} />
             </section>
           ) : null}

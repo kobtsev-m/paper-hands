@@ -3,6 +3,7 @@ import type { DealView, Hall, HallRow } from "@/lib/data/halls";
 import { ago, amount, pct, price, short, usd } from "@/lib/format";
 import { CityButton, type CityFact } from "./city/CityButton";
 import { TokenIcon } from "./token-icon";
+import { Hover } from "./ui";
 
 function Who({ wallet, label }: { wallet: string; label: string | null }) {
   return (
@@ -60,6 +61,16 @@ function facts(kind: Hall, r: HallRow): CityFact[] {
   ];
 }
 
+const scoreHint: Record<Hall, string> = {
+  regret:
+    "What the tokens this wallet sold were worth at the all-time high, minus what it sold them for. Only wallets that sold at a profit and kept almost nothing count.",
+  joy: "Profit already taken: what came out minus what went in on the tokens sold. CoinGecko's realized PnL.",
+  bags: "Realized loss plus what the tokens still held are down today. CoinGecko's realized and unrealized PnL.",
+};
+
+const pill =
+  "inline-flex items-center gap-1.5 rounded-full border border-zinc-700 px-2.5 py-1 text-xs text-zinc-300 hover:border-gecko hover:text-gecko focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gecko";
+
 const scoreLabel: Record<Hall, string> = {
   regret: "missed at the top",
   joy: "profit",
@@ -87,18 +98,70 @@ export function HallList({ kind, rows }: { kind: Hall; rows: HallRow[] }) {
             <p className="text-sm text-zinc-400">{story(kind, r)}</p>
           </div>
           <div className="flex shrink-0 flex-col items-end gap-1.5 text-right">
-            <p
-              className={`text-lg font-semibold tabular-nums ${kind === "joy" ? "text-emerald-300" : "text-rose-300"}`}
+            <div
+              tabIndex={0}
+              className="rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-gecko/60"
             >
-              {usd(Math.abs(r.score))}
-            </p>
-            <p className="text-xs text-zinc-500">{scoreLabel[kind]}</p>
-            <CityButton
-              token={r.token}
-              wallet={r.wallet}
-              symbol={r.symbol}
-              facts={facts(kind, r)}
-            />
+              <Hover
+                align="end"
+                content={
+                  <>
+                    <p className="font-medium text-zinc-100">{scoreLabel[kind]}</p>
+                    <p className="mt-1">{scoreHint[kind]}</p>
+                    <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1">
+                      {facts(kind, r).map((f) => (
+                        <div key={f.label} className="contents">
+                          <dt className="text-zinc-500">{f.label}</dt>
+                          <dd
+                            className={`text-right tabular-nums ${f.tone === "good" ? "text-emerald-300" : f.tone === "bad" ? "text-rose-300" : "text-zinc-200"}`}
+                          >
+                            {f.value}
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </>
+                }
+              >
+                <p
+                  className={`text-lg font-semibold tabular-nums ${kind === "joy" ? "text-emerald-300" : "text-rose-300"}`}
+                >
+                  {usd(Math.abs(r.score))}
+                </p>
+                <p className="text-xs text-zinc-500 underline decoration-zinc-700 decoration-dotted underline-offset-4">
+                  {scoreLabel[kind]}
+                </p>
+              </Hover>
+            </div>
+            <div className="flex gap-1.5">
+              <Link
+                href={`/s/${kind}/${r.wallet}/${r.token}`}
+                className={pill}
+                aria-label={`Share this ${r.symbol ?? "token"} trade`}
+              >
+                <svg
+                  aria-hidden
+                  viewBox="0 0 16 16"
+                  className="h-3 w-3"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                >
+                  <path
+                    d="M8 2v8M4.5 5.5 8 2l3.5 3.5M3 9v4h10V9"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+                Share
+              </Link>
+              <CityButton
+                token={r.token}
+                wallet={r.wallet}
+                symbol={r.symbol}
+                facts={facts(kind, r)}
+              />
+            </div>
           </div>
         </li>
       ))}

@@ -151,7 +151,13 @@ export function StatCard({
 }
 
 /** Says that trade dates are placed from average prices, with the reason on hover. */
-export function EstimateNote({ className = "" }: { className?: string }) {
+export function EstimateNote({
+  className = "",
+  align = "end",
+}: {
+  className?: string;
+  align?: keyof typeof ALIGN;
+}) {
   return (
     <div
       tabIndex={0}
@@ -159,6 +165,7 @@ export function EstimateNote({ className = "" }: { className?: string }) {
     >
       <Hover
         width="w-80"
+        align={align}
         content={
           <>
             <p className="font-medium text-zinc-100">How trade dates are estimated</p>

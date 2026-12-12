@@ -1,6 +1,7 @@
 import Link from "next/link";
+import { Hero } from "@/components/Hero";
 import { DealList, HallList } from "@/components/hall-list";
-import { inputCls } from "@/components/ui";
+import { EstimateNote, inputCls } from "@/components/ui";
 import { type Hall, hall, pipelineStatus, recentDeals } from "@/lib/data/halls";
 import { ago } from "@/lib/format";
 
@@ -31,10 +32,11 @@ export default async function Home({
   const sp = await searchParams;
   const tab: Tab = TABS.some((t) => t.id === sp.tab) ? (sp.tab as Tab) : "regret";
   const q = sp.q?.trim() || undefined;
-  const [status, rows, deals] = await Promise.all([
+  const [status, rows, deals, top] = await Promise.all([
     pipelineStatus(),
     tab === "deals" ? Promise.resolve([]) : hall(tab as Hall, q),
     tab === "deals" ? recentDeals(q) : Promise.resolve([]),
+    hall("regret", undefined, 1).then((r) => r[0] ?? null),
   ]);
   const active = TABS.find((t) => t.id === tab) ?? TABS[0];
   const empty = tab === "deals" ? deals.length === 0 : rows.length === 0;
@@ -42,15 +44,9 @@ export default async function Home({
 
   return (
     <>
-      <header className="space-y-3">
-        <h1 className="text-3xl font-semibold tracking-tight">Every trade has a story.</h1>
-        <p className="max-w-2xl text-zinc-400">
-          Real Solana wallets, real outcomes from CoinGecko onchain data. See who sold too early and
-          who cashed out big, check a token before you buy, and see how any wallet stacks up.
-        </p>
-      </header>
+      <Hero top={top} />
 
-      <form action="/" className="flex gap-2">
+      <form action="/#halls" id="halls" className="flex scroll-mt-24 gap-2">
         <input type="hidden" name="tab" value={tab} />
         <input
           name="q"
@@ -81,7 +77,10 @@ export default async function Home({
       </nav>
 
       <section className="space-y-3">
-        <p className="text-sm text-zinc-400">{active.blurb}</p>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-sm text-zinc-400">{active.blurb}</p>
+          {tab !== "deals" ? <EstimateNote /> : null}
+        </div>
         {empty ? (
           <div className="rounded-2xl border border-dashed border-zinc-700 p-8 text-center text-sm text-zinc-400">
             {q

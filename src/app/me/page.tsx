@@ -1,31 +1,11 @@
 import Link from "next/link";
-import { Card, PageHeader } from "@/components/ui";
+import { Card, ghostCls, PageHeader, StatCard } from "@/components/ui";
 import { chainOf, networkName } from "@/lib/address";
 import { type MyToken, myStats } from "@/lib/data/mystats";
 import { ago, pct, price, short, usd } from "@/lib/format";
 import { WalletPicker } from "./WalletPicker";
 
 export const dynamic = "force-dynamic";
-
-function Stat({
-  label,
-  value,
-  sub,
-  tone,
-}: {
-  label: string;
-  value: string;
-  sub?: string;
-  tone?: string;
-}) {
-  return (
-    <Card>
-      <p className="text-xs text-zinc-500">{label}</p>
-      <p className={`text-xl font-semibold tabular-nums ${tone ?? ""}`}>{value}</p>
-      {sub ? <p className="mt-1 text-xs text-zinc-500">{sub}</p> : null}
-    </Card>
-  );
-}
 
 function line(t: MyToken): string {
   const total = t.realized + (t.unrealized ?? 0);
@@ -76,24 +56,35 @@ export default async function MePage({
 
       {s && s.tokens > 0 ? (
         <>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="font-mono text-sm text-zinc-400">{short(s.wallet)}</p>
+            <Link href={`/s/wallet/${s.wallet}`} className={ghostCls}>
+              Make a share card
+            </Link>
+          </div>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <Stat
+            <StatCard
               label="Profit taken"
+              hint="Realized PnL from CoinGecko: what came out of the tokens this wallet sold, minus what it paid for them."
               value={usd(s.realized, { sign: true })}
               tone={s.realized >= 0 ? "text-emerald-300" : "text-rose-300"}
             />
-            <Stat
+            <StatCard
               label="On paper"
+              hint="Unrealized PnL: what the tokens still held are up or down at today's price."
               value={usd(s.unrealized, { sign: true })}
               tone={s.unrealized >= 0 ? "text-emerald-300" : "text-rose-300"}
             />
-            <Stat
+            <StatCard
               label="Win rate"
+              hint="Share of sold tokens that ended with a realized profit. Tokens never sold are left out."
               value={s.winRate === null ? "n/a" : `${Math.round(s.winRate * 100)}%`}
               sub={`${s.wins} of ${s.closed} tokens sold at a profit`}
             />
-            <Stat
+            <StatCard
               label="Sold too early"
+              hint="For each token sold, the sold amount times today's price, minus what it was sold for. Counted only where today's price is higher."
+              align="end"
               value={usd(s.missed)}
               sub="What this wallet sold is worth this much more today"
               tone="text-rose-300"

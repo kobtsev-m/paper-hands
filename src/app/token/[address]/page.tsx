@@ -4,7 +4,7 @@ import { PriceChart } from "@/components/chart/PriceChart";
 import { LazyCity } from "@/components/city/LazyCity";
 import { DealList, HallList } from "@/components/hall-list";
 import { TokenIcon } from "@/components/token-icon";
-import { buttonCls, Card } from "@/components/ui";
+import { buttonCls, Card, EstimateNote, ghostCls, StatCard } from "@/components/ui";
 import { WatchButton } from "@/components/watch-button";
 import { tokenCity } from "@/lib/data/city";
 import { hall, recentDeals, tokenRow } from "@/lib/data/halls";
@@ -47,19 +47,23 @@ export default async function TokenPage({ params }: { params: Promise<{ address:
             <p className="text-lg font-semibold">{price(t.price_usd)}</p>
             <p className="text-xs text-zinc-500">{pct(t.change_24h_pct, 1)} in 24h</p>
           </Card>
-          <Card>
-            <p className="text-xs text-zinc-500">From all-time high</p>
-            <p className="text-lg font-semibold">{pct(fromAth)}</p>
-            <p className="text-xs text-zinc-500">ATH {price(t.ath_usd)}</p>
-          </Card>
-          <Card>
-            <p className="text-xs text-zinc-500">Liquidity</p>
-            <p className="text-lg font-semibold">{usd(t.liquidity_usd)}</p>
-          </Card>
-          <Card>
-            <p className="text-xs text-zinc-500">24h volume</p>
-            <p className="text-lg font-semibold">{usd(t.volume_24h_usd)}</p>
-          </Card>
+          <StatCard
+            label="From all-time high"
+            value={pct(fromAth)}
+            sub={`ATH ${price(t.ath_usd)}`}
+            hint="How far today's price is from the highest price CoinGecko has recorded for this token. The Hall of Regret prices every sell against this high."
+          />
+          <StatCard
+            label="Liquidity"
+            value={usd(t.liquidity_usd)}
+            hint="Money sitting in this token's trading pools. Low liquidity means a big sell moves the price a lot."
+          />
+          <StatCard
+            label="24h volume"
+            value={usd(t.volume_24h_usd)}
+            align="end"
+            hint="Value of all trades in this token over the last 24 hours, across its pools."
+          />
         </div>
       ) : null}
 
@@ -68,6 +72,11 @@ export default async function TokenPage({ params }: { params: Promise<{ address:
           Check this token before you buy
         </Link>
         <WatchButton address={address} symbol={t?.symbol ?? null} />
+        {regret.length ? (
+          <Link href={`/s/token/${address}`} className={ghostCls}>
+            Share the biggest paper hands
+          </Link>
+        ) : null}
       </div>
 
       <section className="space-y-3">
@@ -76,10 +85,13 @@ export default async function TokenPage({ params }: { params: Promise<{ address:
             {trades.length ? "When the top traders bought and sold" : "Price history"}
           </h2>
           {trades.length ? (
-            <p className="text-sm text-zinc-400">
-              Each line runs from a trader's buy to their sell. Hover one to see the dates, the
-              money, and how it ranks against the others.
-            </p>
+            <>
+              <p className="text-sm text-zinc-400">
+                Each line runs from a trader's buy to their sell. Hover one to see the dates, the
+                money, and how it ranks against the others.
+              </p>
+              <EstimateNote className="mt-2" align="start" />
+            </>
           ) : null}
         </div>
         <PriceChart
