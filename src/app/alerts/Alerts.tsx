@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ChipIcon, chipCls } from "@/components/ExampleChip";
 import { TokenIcon } from "@/components/token-icon";
-import { buttonCls, Card, ghostCls, inputCls } from "@/components/ui";
+import { buttonCls, Card, ghostCls, inputCls, Skeleton, Spinner } from "@/components/ui";
 import type { AlertLevel, TokenAlert } from "@/lib/data/alerts";
 import type { ExampleToken } from "@/lib/data/examples";
 import { useWatchlist } from "@/lib/watchlist";
@@ -29,6 +29,7 @@ export function Alerts({ examples }: { examples: ExampleToken[] }) {
   const [input, setInput] = useState("");
   const [alerts, setAlerts] = useState<TokenAlert[]>([]);
   const [loading, setLoading] = useState(false);
+  const [invalid, setInvalid] = useState(false);
   const [checkedAt, setCheckedAt] = useState<number | null>(null);
   const key = list.map((w) => w.address).join(",");
 
@@ -62,6 +63,8 @@ export function Alerts({ examples }: { examples: ExampleToken[] }) {
   const byAddress = new Map(alerts.map((a) => [a.address, a]));
   const watched = new Set(list.map((w) => w.address));
   const suggestions = examples.filter((x) => !watched.has(x.address));
+  // True while a token that was just added is still being checked for the first time.
+  const adding = loading && list.some((w) => !byAddress.has(w.address));
 
   return (
     <div className="space-y-4">
@@ -73,19 +76,36 @@ export function Alerts({ examples }: { examples: ExampleToken[] }) {
           if (BASE58.test(a)) {
             add({ address: a, symbol: null });
             setInput("");
+            setInvalid(false);
+          } else if (a) {
+            setInvalid(true);
           }
         }}
       >
         <input
           className={inputCls}
           value={input}
-          onChange={(e) => setInput(e.target.value)}
+          onChange={(e) => {
+            setInput(e.target.value);
+            setInvalid(false);
+          }}
           placeholder="Paste a Solana token address to watch"
         />
-        <button type="submit" className={buttonCls}>
-          Watch
+        <button
+          type="submit"
+          disabled={adding}
+          aria-busy={adding}
+          className={`${buttonCls} inline-flex shrink-0 items-center gap-2 whitespace-nowrap`}
+        >
+          {adding ? <Spinner /> : null}
+          {adding ? "Checking" : "Watch"}
         </button>
       </form>
+      {invalid ? (
+        <p className="text-sm text-rose-300">
+          That doesn't look like a Solana token address. Paste the mint address of the token.
+        </p>
+      ) : null}
 
       {ready && list.length < 8 && suggestions.length > 0 ? (
         <div className="flex flex-wrap items-center gap-2 text-sm">
@@ -131,7 +151,10 @@ export function Alerts({ examples }: { examples: ExampleToken[] }) {
                   {badge[a.level].text}
                 </span>
               ) : loading ? (
-                <span className="text-xs text-zinc-500">Checking…</span>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-zinc-800 px-2 py-0.5 text-xs text-zinc-300">
+                  <Spinner className="h-3 w-3 text-gecko" />
+                  Checking
+                </span>
               ) : null}
               <button
                 type="button"
@@ -150,6 +173,12 @@ export function Alerts({ examples }: { examples: ExampleToken[] }) {
                   </li>
                 ))}
               </ul>
+            ) : loading ? (
+              <div role="status" aria-label="Checking this token" className="mt-3 space-y-2">
+                <Skeleton className="h-4 w-3/4 rounded-md" />
+                <Skeleton className="h-4 w-2/3 rounded-md" />
+                <Skeleton className="h-4 w-1/2 rounded-md" />
+              </div>
             ) : null}
           </Card>
         );

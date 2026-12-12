@@ -44,8 +44,8 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
           P
         </div>
         <div style={{ display: "flex", fontWeight: 600 }}>Paper Hands</div>
-        <div style={{ display: "flex", marginLeft: "auto", color: "#a1a1aa", fontSize: 24 }}>
-          Onchain data by CoinGecko
+        <div style={{ display: "flex", marginLeft: "auto", color: "#8dc63f", fontSize: 26 }}>
+          paper-hands.mkobtsev.workers.dev
         </div>
       </div>
 
@@ -57,6 +57,27 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
               <img src={card.image} width={56} height={56} style={{ borderRadius: 28 }} alt="" />
             ) : null}
             <div style={{ display: "flex", color: "#d4d4d8" }}>{card.kicker}</div>
+            {card.badge ? (
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "baseline",
+                  gap: 12,
+                  marginLeft: "auto",
+                  padding: "8px 22px",
+                  borderRadius: 999,
+                  border: "1px solid rgba(141,198,63,0.4)",
+                  background: "rgba(141,198,63,0.12)",
+                  fontSize: 28,
+                  color: "#e4e4e7",
+                }}
+              >
+                <span style={{ color: "#8dc63f", fontWeight: 700, fontSize: 34 }}>
+                  {card.badge.value}
+                </span>
+                <span>{card.badge.label}</span>
+              </div>
+            ) : null}
           </div>
           <div
             style={{
@@ -99,8 +120,16 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
             <div style={{ display: "flex", fontSize: 36, fontWeight: 600 }}>{f.value}</div>
           </div>
         ))}
-        <div style={{ display: "flex", marginLeft: "auto", alignSelf: "flex-end", fontSize: 24 }}>
-          <span style={{ color: "#8dc63f" }}>paper-hands.mkobtsev.workers.dev</span>
+        <div
+          style={{
+            display: "flex",
+            marginLeft: "auto",
+            alignSelf: "flex-end",
+            fontSize: 24,
+            color: "#a1a1aa",
+          }}
+        >
+          Onchain data by CoinGecko
         </div>
       </div>
     </div>,

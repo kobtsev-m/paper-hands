@@ -1,8 +1,9 @@
 import Link from "next/link";
+import { PaperHandOfDay } from "@/components/DayPick";
 import { Hero } from "@/components/Hero";
 import { DealList, HallList } from "@/components/hall-list";
 import { EstimateNote, inputCls } from "@/components/ui";
-import { type Hall, hall, pipelineStatus, recentDeals } from "@/lib/data/halls";
+import { type Hall, hall, paperHandOfDay, pipelineStatus, recentDeals } from "@/lib/data/halls";
 import { ago } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
@@ -32,11 +33,12 @@ export default async function Home({
   const sp = await searchParams;
   const tab: Tab = TABS.some((t) => t.id === sp.tab) ? (sp.tab as Tab) : "regret";
   const q = sp.q?.trim() || undefined;
-  const [status, rows, deals, top] = await Promise.all([
+  const [status, rows, deals, top, pick] = await Promise.all([
     pipelineStatus(),
     tab === "deals" ? Promise.resolve([]) : hall(tab as Hall, q),
     tab === "deals" ? recentDeals(q) : Promise.resolve([]),
     hall("regret", undefined, 1).then((r) => r[0] ?? null),
+    paperHandOfDay().catch(() => null),
   ]);
   const active = TABS.find((t) => t.id === tab) ?? TABS[0];
   const empty = tab === "deals" ? deals.length === 0 : rows.length === 0;
@@ -45,6 +47,7 @@ export default async function Home({
   return (
     <>
       <Hero top={top} />
+      {pick ? <PaperHandOfDay pick={pick} /> : null}
 
       <form action="/#halls" id="halls" className="flex scroll-mt-24 gap-2">
         <input type="hidden" name="tab" value={tab} />

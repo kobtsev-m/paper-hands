@@ -1,5 +1,6 @@
 import { chainOf } from "@/lib/address";
 import { short, usd } from "@/lib/format";
+import { paperTier } from "@/lib/paper";
 import { hall, traderRow } from "./halls";
 import { myStats } from "./mystats";
 
@@ -39,6 +40,8 @@ export interface ShareCard {
   post: string;
   /** True when dates or numbers lean on average prices. */
   estimated: boolean;
+  /** A wallet's paper hands score, like "62/100" and "Paper hands". */
+  badge?: { value: string; label: string } | null;
 }
 
 const SOL = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
@@ -168,7 +171,15 @@ async function walletCard(wallet: string): Promise<ShareCard | null> {
     wallet,
     source: `/me?wallet=${wallet}`,
     gif: good ? "stonks" : "crying laughing",
-    post: `This wallet's onchain record: ${usd(total, { sign: true })} with a ${win} win rate.`,
+    post: `This wallet's onchain record: ${usd(total, { sign: true })} with a ${win} win rate${
+      s.paper ? ` and a paper hands score of ${s.paper.score}/100` : ""
+    }.`,
     estimated: false,
+    badge: s.paper
+      ? {
+          value: `${s.paper.score}/100`,
+          label: `paper hands score, ${paperTier(s.paper.score).toLowerCase()}`,
+        }
+      : null,
   };
 }

@@ -383,3 +383,8 @@ body {
     display: none;
   }
 }
+
+/* Wallet stats: hide the previous wallet's results while the next one loads. */
+main:has([data-pending]) .me-results {
+  display: none;
+}

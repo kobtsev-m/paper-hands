@@ -51,6 +51,41 @@ export function PageHeader({ kicker, title, sub }: { kicker: string; title: stri
   );
 }
 
+/** A small spinning ring for buttons and inline waits. Inherits the text color. */
+export function Spinner({ className = "h-4 w-4" }: { className?: string }) {
+  return (
+    <span
+      aria-hidden
+      className={`inline-block shrink-0 animate-spin rounded-full border-2 border-current border-r-transparent ${className}`}
+    />
+  );
+}
+
+/** A grey placeholder block that pulses while results load. */
+export function Skeleton({ className = "" }: { className?: string }) {
+  return <div aria-hidden className={`animate-pulse rounded-2xl bg-zinc-800/60 ${className}`} />;
+}
+
+/** Placeholder cards in the shape of a results page, with a line saying what is loading. */
+export function ResultsSkeleton({ label, cards = 4 }: { label: string; cards?: number }) {
+  return (
+    <div role="status" aria-live="polite" className="space-y-3">
+      <p className="flex items-center gap-2 text-sm text-zinc-400">
+        <Spinner className="h-3.5 w-3.5 text-gecko" />
+        {label}
+      </p>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {Array.from({ length: cards }, (_, i) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: static placeholders
+          <Skeleton key={i} className="h-24" />
+        ))}
+      </div>
+      <Skeleton className="h-28" />
+      <Skeleton className="h-40" />
+    </div>
+  );
+}
+
 export const inputCls =
   "w-full rounded-xl border border-zinc-700 bg-zinc-950 px-4 py-3 text-sm outline-none focus:border-gecko";
 export const buttonCls =

@@ -3,7 +3,15 @@
 import { useEffect, useRef, useState } from "react";
 import { PriceChart } from "@/components/chart/PriceChart";
 import { ChipIcon, chipCls } from "@/components/ExampleChip";
-import { buttonCls, Card, ghostCls, inputCls, SourceBadge } from "@/components/ui";
+import {
+  buttonCls,
+  Card,
+  ghostCls,
+  inputCls,
+  Skeleton,
+  SourceBadge,
+  Spinner,
+} from "@/components/ui";
 import { WalletButton } from "@/components/WalletButton";
 import type { ExampleToken } from "@/lib/data/examples";
 import type { Check, Level } from "@/lib/risk";
@@ -103,11 +111,12 @@ export function TokenCheck({ initial, examples }: { initial?: string; examples: 
         />
         <button
           type="submit"
-          className={buttonCls}
+          className={`${buttonCls} inline-flex shrink-0 items-center gap-2 whitespace-nowrap`}
           disabled={!address || loading}
           aria-busy={loading}
         >
-          {loading ? "Checking…" : "Check"}
+          {loading ? <Spinner /> : null}
+          {loading ? "Checking" : "Check"}
         </button>
       </form>
 
@@ -117,10 +126,17 @@ export function TokenCheck({ initial, examples }: { initial?: string; examples: 
           <button
             key={x.address}
             type="button"
-            className={chipCls(report?.token.address === x.address)}
+            className={chipCls(
+              loading ? address === x.address : report?.token.address === x.address,
+            )}
+            disabled={loading}
             onClick={() => check(x.address)}
           >
-            <ChipIcon src={x.image} text={x.symbol} />
+            {loading && address === x.address ? (
+              <Spinner className="h-4 w-4 text-gecko" />
+            ) : (
+              <ChipIcon src={x.image} text={x.symbol} />
+            )}
             {x.symbol}
           </button>
         ))}
@@ -139,7 +155,23 @@ export function TokenCheck({ initial, examples }: { initial?: string; examples: 
 
       {error && <p className="text-sm text-rose-300">{error}</p>}
 
-      {report && (
+      {loading ? (
+        <div role="status" aria-live="polite" className="space-y-4">
+          <p className="flex items-center gap-2 text-sm text-zinc-400">
+            <Spinner className="h-3.5 w-3.5 text-gecko" />
+            Checking liquidity, holders and the mint on Solana
+          </p>
+          <Skeleton className="h-28" />
+          <Skeleton className="h-64" />
+          <div className="space-y-2">
+            {[0, 1, 2, 3].map((i) => (
+              <Skeleton key={i} className="h-12" />
+            ))}
+          </div>
+        </div>
+      ) : null}
+
+      {report && !loading && (
         <div className="space-y-4">
           <Card className={tone[report.verdict]}>
             <div className="flex items-start justify-between gap-3">

@@ -129,6 +129,40 @@ export async function recentDeals(q?: string, limit = 30): Promise<DealView[]> {
   });
 }
 
+export interface DayPick extends DealView {
+  /** How many days back the pick was looked for. */
+  days: number;
+}
+
+/**
+ * Paper hand of the day: the sale from the recent deals that looks worst at today's price. It looks
+ * at the last day first and widens to a week only when nothing there is worth showing.
+ */
+export async function paperHandOfDay(): Promise<DayPick | null> {
+  const db = getDb();
+  if (!db) return null;
+  for (const days of [1, 2, 3, 7]) {
+    const since = Date.now() - days * 86_400_000;
+    const d = await db
+      .prepare(
+        `SELECT d.tx, d.token, k.symbol, k.image, d.wallet, d.kind, d.volume_usd, d.token_amount,
+          d.price_usd, k.price_usd AS price_now, d.ts,
+          d.token_amount * (k.price_usd - d.price_usd) AS missed
+         FROM deals d JOIN tokens k ON k.address = d.token
+         WHERE d.kind = 'sell' AND d.ts >= ? AND d.price_usd > 0 AND k.price_usd > 0
+         ORDER BY missed DESC LIMIT 1`,
+      )
+      .bind(since)
+      .first<Omit<DealView, "outcome_usd" | "change_pct"> & { missed: number }>();
+    if (d && d.missed >= 1000) {
+      const { missed, ...rest } = d;
+      const change = ((d.price_now ?? 0) / (d.price_usd ?? 1) - 1) * 100;
+      return { ...rest, outcome_usd: -missed, change_pct: change, days };
+    }
+  }
+  return null;
+}
+
 export interface PipelineStatus {
   tokens: number;
   traders: number;

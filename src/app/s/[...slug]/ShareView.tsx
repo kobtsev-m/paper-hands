@@ -75,6 +75,12 @@ export function ShareView({ card, path, image }: { card: ShareCard; path: string
               {usd(n, { sign })}
             </p>
             <p className="mt-3 text-sm text-zinc-400">{card.caption}</p>
+            {card.badge ? (
+              <p className="mt-4 inline-flex items-baseline gap-2 rounded-full border border-gecko/30 bg-gecko/10 px-3 py-1 text-sm text-zinc-200">
+                <span className="font-bold tabular-nums text-gecko">{card.badge.value}</span>
+                {card.badge.label}
+              </p>
+            ) : null}
           </div>
           {gif ? (
             // biome-ignore lint/performance/noImgElement: animated GIF from KLIPY

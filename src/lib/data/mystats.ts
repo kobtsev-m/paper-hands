@@ -1,5 +1,6 @@
 import "server-only";
 import { type AddressChain, chainOf } from "@/lib/address";
+import { type PaperScore, paperScore } from "@/lib/paper";
 import { MINTS } from "@/lib/solana/constants";
 import { num } from "@/pipeline/parse";
 import { getDb } from "./db";
@@ -37,6 +38,8 @@ export interface MyStats {
   wins: number;
   winRate: number | null;
   missed: number;
+  /** The paper hands score, null when nothing sold has a price today. */
+  paper: PaperScore | null;
   best: MyToken | null;
   worst: MyToken | null;
   rows: MyToken[];
@@ -216,6 +219,7 @@ export async function myStats(wallet: string): Promise<MyStats | null> {
     wins,
     winRate,
     missed,
+    paper: paperScore(closed),
     best: sorted[0] && total(sorted[0]) > 0 ? sorted[0] : null,
     worst: sorted.at(-1) && total(sorted.at(-1) as MyToken) < 0 ? (sorted.at(-1) as MyToken) : null,
     rows: sorted,
