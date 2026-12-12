@@ -1,6 +1,9 @@
 import { PageHeader } from "@/components/ui";
+import { exampleTokens } from "@/lib/data/examples";
 import { BASE58_ADDRESS } from "@/lib/solana/constants";
 import { TokenCheck } from "./TokenCheck";
+
+export const dynamic = "force-dynamic";
 
 export default async function Page({
   searchParams,
@@ -8,6 +11,7 @@ export default async function Page({
   searchParams: Promise<{ address?: string }>;
 }) {
   const { address } = await searchParams;
+  const examples = await exampleTokens().catch(() => []);
   return (
     <>
       <PageHeader
@@ -15,7 +19,10 @@ export default async function Page({
         title="Check a token first"
         sub="Paste a Solana token address, or pick one from your wallet. You get a plain-English check before you swap."
       />
-      <TokenCheck initial={address && BASE58_ADDRESS.test(address) ? address : undefined} />
+      <TokenCheck
+        initial={address && BASE58_ADDRESS.test(address) ? address : undefined}
+        examples={examples}
+      />
     </>
   );
 }

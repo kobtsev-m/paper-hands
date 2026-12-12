@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Card, ghostCls, PageHeader, StatCard } from "@/components/ui";
 import { chainOf, networkName } from "@/lib/address";
+import { exampleWallets } from "@/lib/data/examples";
 import { type MyToken, myStats } from "@/lib/data/mystats";
 import { ago, pct, price, short, usd } from "@/lib/format";
 import { WalletPicker } from "./WalletPicker";
@@ -20,7 +21,10 @@ export default async function MePage({
   const { wallet: raw } = await searchParams;
   const wallet = raw?.trim();
   const valid = wallet && chainOf(wallet) ? wallet : undefined;
-  const s = valid ? await myStats(valid) : null;
+  const [s, examples] = await Promise.all([
+    valid ? myStats(valid) : null,
+    exampleWallets().catch(() => []),
+  ]);
 
   return (
     <>
@@ -29,7 +33,7 @@ export default async function MePage({
         title="Wallet stats"
         sub="Paste any wallet, yours or someone else's, on Solana or an EVM chain like Ethereum, Base or Arbitrum. You see its wins and regrets at today's prices."
       />
-      <WalletPicker initial={wallet} />
+      <WalletPicker initial={wallet} examples={examples} />
 
       {wallet && !valid ? (
         <p className="text-sm text-rose-300">

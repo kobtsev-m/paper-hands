@@ -2,10 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { PriceChart } from "@/components/chart/PriceChart";
+import { ChipIcon, chipCls } from "@/components/ExampleChip";
 import { buttonCls, Card, ghostCls, inputCls, SourceBadge } from "@/components/ui";
 import { WalletButton } from "@/components/WalletButton";
+import type { ExampleToken } from "@/lib/data/examples";
 import type { Check, Level } from "@/lib/risk";
-import { DEMO_RISKY_TOKEN, MINTS } from "@/lib/solana/constants";
+import { MINTS } from "@/lib/solana/constants";
 
 interface Report {
   source: "live" | "sample";
@@ -25,12 +27,6 @@ interface Report {
   checks: Check[];
 }
 
-const examples = [
-  { label: "USDC", address: MINTS.USDC },
-  { label: "BONK", address: MINTS.BONK },
-  { label: "New meme (demo)", address: DEMO_RISKY_TOKEN },
-];
-
 const tone: Record<Level, string> = {
   good: "border-emerald-500/40 bg-emerald-500/10 text-emerald-200",
   warn: "border-amber-500/40 bg-amber-500/10 text-amber-200",
@@ -45,7 +41,7 @@ const dot: Record<Level, string> = {
 const fmt = (n: number | null, opts: Intl.NumberFormatOptions = {}) =>
   n === null ? "n/a" : n.toLocaleString("en-US", { style: "currency", currency: "USD", ...opts });
 
-export function TokenCheck({ initial }: { initial?: string }) {
+export function TokenCheck({ initial, examples }: { initial?: string; examples: ExampleToken[] }) {
   const [address, setAddress] = useState(initial ?? "");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -121,13 +117,17 @@ export function TokenCheck({ initial }: { initial?: string }) {
           <button
             key={x.address}
             type="button"
-            className={ghostCls}
+            className={chipCls(report?.token.address === x.address)}
             onClick={() => check(x.address)}
           >
-            {x.label}
+            <ChipIcon src={x.image} text={x.symbol} />
+            {x.symbol}
           </button>
         ))}
-        <span className="mx-1 text-zinc-700">|</span>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2 text-sm">
+        <span className="text-zinc-500">Or pick one you hold:</span>
         <WalletButton onAddress={loadWallet} chains={["solana"]} />
       </div>
 
