@@ -47,8 +47,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body className="flex min-h-dvh flex-col">
         <WalletProvider>
           <header className="sticky top-0 z-30 border-b border-zinc-800/80 bg-zinc-950/80 backdrop-blur">
-            <div className="mx-auto flex max-w-5xl items-center gap-5 px-5 py-3 text-sm">
-              <Link href="/" className="flex items-center gap-2 font-semibold tracking-tight">
+            <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-5 gap-y-2 px-4 py-2.5 text-sm sm:flex-nowrap sm:px-5 sm:py-3">
+              <Link
+                href="/"
+                className="flex shrink-0 items-center gap-2 font-semibold tracking-tight"
+              >
                 <Logo />
                 Paper Hands
               </Link>
@@ -56,7 +59,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               <WalletMenu />
             </div>
           </header>
-          <main className="mx-auto w-full max-w-5xl flex-1 space-y-8 px-5 py-10">{children}</main>
+          <main className="mx-auto w-full max-w-5xl flex-1 space-y-8 px-4 py-6 sm:px-5 sm:py-10">
+            {children}
+          </main>
           <Footer />
         </WalletProvider>
       </body>
@@ -67,7 +72,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
 function Footer() {
   return (
     <footer className="mt-16 border-t border-zinc-800/80 bg-zinc-950">
-      <div className="mx-auto grid max-w-5xl gap-8 px-5 py-10 text-sm sm:grid-cols-[1.4fr_1fr_1.4fr]">
+      <div className="mx-auto grid max-w-5xl gap-8 px-4 py-10 text-sm sm:px-5 sm:grid-cols-[1.4fr_1fr_1.4fr]">
         <div className="space-y-3">
           <p className="flex items-center gap-2 font-semibold">
             <Logo /> Paper Hands

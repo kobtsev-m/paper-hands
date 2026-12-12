@@ -7,6 +7,8 @@
 
 body {
   @apply bg-zinc-950 text-zinc-100 antialiased;
+  /* Hidden hover windows near the edge must never make a phone page scroll sideways. */
+  overflow-x: clip;
 }
 
 /* Pointer on everything you can press, a busy cursor while something loads. */
@@ -64,6 +66,21 @@ body {
 }
 .city-sheet[open] {
   translate: 0 0;
+}
+/* Full width on a phone: no edge line or shadow down the left side. */
+@media (max-width: 52rem) {
+  .city-sheet {
+    border-left: 0;
+    box-shadow: none;
+  }
+}
+/* Header tabs scroll sideways on a phone instead of wrapping. */
+.nav-scroll {
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.nav-scroll::-webkit-scrollbar {
+  display: none;
 }
 @starting-style {
   .city-sheet[open] {

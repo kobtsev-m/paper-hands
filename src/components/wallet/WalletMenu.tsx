@@ -46,7 +46,7 @@ export function WalletMenu() {
   const evm = options.filter((o) => o.chain === "evm");
 
   return (
-    <div ref={box} className="relative">
+    <div ref={box} className="relative ml-auto shrink-0 sm:ml-0">
       {wallet ? (
         <button
           type="button"
@@ -71,7 +71,7 @@ export function WalletMenu() {
 
       <div
         data-open={open}
-        className="hc-panel top-full right-0 mt-2 w-72 rounded-2xl border border-zinc-700/80 bg-zinc-900/95 p-2 text-sm shadow-2xl shadow-black/60 backdrop-blur"
+        className="hc-panel top-full right-0 mt-2 w-[min(18rem,calc(100vw-2rem))] rounded-2xl border border-zinc-700/80 bg-zinc-900/95 p-2 text-sm shadow-2xl shadow-black/60 backdrop-blur"
         style={{ "--hc-origin": "top right" } as React.CSSProperties}
       >
         {wallet ? (

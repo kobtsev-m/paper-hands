@@ -104,7 +104,7 @@ export function CityButton({
               }}
               aria-label={`${sym} traders in 3D`}
             >
-              <div className="flex h-full flex-col gap-5 overflow-y-auto p-6">
+              <div className="flex h-full flex-col gap-5 overflow-y-auto p-4 sm:p-6">
                 <header className="flex items-start justify-between gap-4">
                   <div>
                     <h2 className="text-xl font-semibold tracking-tight">{sym} traders in 3D</h2>

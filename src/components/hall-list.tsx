@@ -81,9 +81,12 @@ export function HallList({ kind, rows }: { kind: Hall; rows: HallRow[] }) {
   return (
     <ol className="divide-y divide-zinc-800 rounded-2xl border border-zinc-800 bg-zinc-900/60">
       {rows.map((r, i) => (
-        <li key={`${r.token}-${r.wallet}`} className="hall-row flex gap-4 p-4">
+        <li
+          key={`${r.token}-${r.wallet}`}
+          className="hall-row flex flex-wrap gap-x-4 gap-y-3 p-4 sm:flex-nowrap"
+        >
           <span className="w-6 shrink-0 pt-0.5 text-right text-sm text-zinc-500">{i + 1}</span>
-          <div className="min-w-0 flex-1 space-y-1">
+          <div className="min-w-0 flex-1 basis-[calc(100%-2.5rem)] space-y-1 sm:basis-auto">
             <div className="flex flex-wrap items-center gap-2">
               <Who wallet={r.wallet} label={r.label} />
               <span className="text-zinc-600">on</span>
@@ -97,7 +100,7 @@ export function HallList({ kind, rows }: { kind: Hall; rows: HallRow[] }) {
             </div>
             <p className="text-sm text-zinc-400">{story(kind, r)}</p>
           </div>
-          <div className="flex shrink-0 flex-col items-end gap-1.5 text-right">
+          <div className="ml-10 flex w-[calc(100%-2.5rem)] shrink-0 items-center justify-between gap-1.5 sm:ml-0 sm:w-auto sm:flex-col sm:items-end sm:justify-start sm:text-right">
             <div
               tabIndex={0}
               className="rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-gecko/60"

@@ -93,7 +93,7 @@ export function Hover({
       {children}
       <div
         role="tooltip"
-        className={`hc-panel ${SIDE[side]} ${ALIGN[align]} ${width} rounded-xl border border-zinc-700/80 bg-zinc-900/95 p-3 text-left text-xs text-zinc-300 shadow-2xl shadow-black/50 backdrop-blur`}
+        className={`hc-panel ${SIDE[side]} ${ALIGN[align]} ${width} max-w-[calc(100vw-2rem)] rounded-xl border border-zinc-700/80 bg-zinc-900/95 p-3 text-left text-xs text-zinc-300 shadow-2xl shadow-black/50 backdrop-blur`}
         style={
           {
             "--hc-origin": origin,

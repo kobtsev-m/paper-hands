@@ -13,7 +13,7 @@ function isActive(href: string, path: string): boolean {
 export function NavLinks() {
   const path = usePathname() ?? "/";
   return (
-    <nav className="flex flex-1 flex-wrap items-center gap-1">
+    <nav className="nav-scroll -mx-4 order-last flex w-[calc(100%+2rem)] items-center gap-1 overflow-x-auto px-4 sm:order-none sm:mx-0 sm:w-auto sm:flex-1 sm:overflow-visible sm:px-0">
       {nav.map((n) => {
         const active = isActive(n.href, path);
         return (
@@ -21,7 +21,7 @@ export function NavLinks() {
             key={n.href}
             href={n.href}
             aria-current={active ? "page" : undefined}
-            className={`rounded-full px-3 py-1.5 transition-colors ${
+            className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 transition-colors ${
               active
                 ? "bg-zinc-800/80 text-zinc-50 shadow-[inset_0_-2px_0_0_var(--color-gecko)]"
                 : "text-zinc-400 hover:bg-zinc-900 hover:text-zinc-100"

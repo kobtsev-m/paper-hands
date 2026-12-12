@@ -442,15 +442,19 @@ export default function TraderCity({
     // bigger tower's tag or the hovered one, so they stay legible at any zoom.
     const tagPos = new Vector3();
     const tagWidths: number[] = [];
+    // Where the "This trade" pin sits, so name tags keep clear of it.
+    let pinBox: [number, number, number, number] | null = null;
     const placeTags = () => {
       const W = host.clientWidth;
       const H = host.clientHeight;
-      const taken: Array<[number, number, number, number]> = [];
+      // On a phone-sized city only the two biggest towers get a tag, or they crowd the view.
+      const maxTags = W < 520 ? 2 : labelled.length;
+      const taken: Array<[number, number, number, number]> = pinBox ? [pinBox] : [];
       for (let k = 0; k < labelled.length; k++) {
         const node = labelEls.current[k];
         if (!node) continue;
         const p = labelled[k];
-        if (k === hovered || k === focusIndex) {
+        if (k === hovered || k === focusIndex || taken.length - (pinBox ? 1 : 0) >= maxTags) {
           node.style.opacity = "0";
           continue;
         }
@@ -471,8 +475,8 @@ export default function TraderCity({
             ([ax, ay, aw, ah]) =>
               box4[0] < ax + aw + 4 &&
               ax < box4[0] + w + 4 &&
-              box4[1] < ay + ah + 2 &&
-              ay < box4[1] + LABEL_H + 2,
+              box4[1] < ay + ah + 6 &&
+              ay < box4[1] + LABEL_H + 6,
           );
         node.style.transform = `translate(${box4[0]}px, ${box4[1]}px)`;
         node.style.opacity = clash ? "0" : "1";
@@ -534,6 +538,9 @@ export default function TraderCity({
         const y = (-pinPos.y * 0.5 + 0.5) * host.clientHeight;
         pin.current.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`;
         pin.current.style.opacity = pinPos.z < 1 ? "1" : "0";
+        const pw = pin.current.offsetWidth;
+        const ph = pin.current.offsetHeight;
+        pinBox = pinPos.z < 1 ? [x - pw / 2, y - ph, pw, ph] : null;
       }
       placeTags();
       renderer.render(scene, camera);
