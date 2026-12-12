@@ -29,7 +29,7 @@ const EVM_EXAMPLE: ExampleWallet = {
 };
 
 /** CoinGecko icons that are near black and vanish on a dark chip: show initials instead. */
-const DARK_ICONS = new Set(["FARTCOIN"]);
+export const DARK_ICONS = new Set(["FARTCOIN"]);
 
 /** The biggest tracked tokens by market cap, plus USDC as the calm baseline. */
 export async function exampleTokens(limit = 11): Promise<ExampleToken[]> {

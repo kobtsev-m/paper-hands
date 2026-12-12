@@ -124,7 +124,7 @@ export async function SignalBoard() {
   );
 }
 
-/** Wallet stats: wallets that sold far too early, and wallets that got out well. */
+/** Wallet stats: one standout sale per wallet. A click loads that wallet's full stats. */
 export async function WalletBoard() {
   const cards = await walletBoard().catch(() => []);
   if (cards.length === 0) return null;
@@ -132,28 +132,27 @@ export async function WalletBoard() {
     <section className="space-y-3 pt-2">
       <BoardHead
         title="Wallets worth a look"
-        sub="Scores from the tokens we track. Tap one for its full stats."
+        sub="Standout sales on the tokens we track. Tap one for the wallet's full stats."
       />
       <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
         {cards.map((c) => {
-          const tone =
-            c.score < 15 ? "text-emerald-300" : c.score < 40 ? "text-amber-200" : "text-rose-300";
+          const sym = c.symbol ? `$${c.symbol}` : "it";
           return (
             <PickButton key={c.wallet} value={c.wallet} className={cardCls}>
-              <span className={`w-12 shrink-0 text-center text-2xl font-bold tabular-nums ${tone}`}>
-                {c.score}
-              </span>
+              <TokenIcon src={c.image} symbol={c.symbol} />
               <span className="min-w-0 flex-1">
                 <span className="flex items-center justify-between gap-2">
                   <span className="font-mono text-sm">{short(c.wallet)}</span>
-                  <span className={`text-xs font-medium ${tone}`}>{c.tier}</span>
+                  <span
+                    className={`text-xs font-medium ${c.kind === "early" ? "text-rose-300" : "text-emerald-300"}`}
+                  >
+                    {c.kind === "early" ? "Sold too early" : "Clean exit"}
+                  </span>
                 </span>
                 <span className="mt-0.5 block truncate text-xs text-zinc-400">
-                  {c.score >= 40
-                    ? `Sold for ${usd(c.got)}, worth ${usd(c.worth)} today`
-                    : c.score === 0
-                      ? `Took ${usd(c.realized)} profit, sold above today's price`
-                      : `Took ${usd(c.realized)} profit`}
+                  {c.kind === "early"
+                    ? `Sold ${sym} for ${usd(c.got)}, worth ${usd(c.worth)} today`
+                    : `Took ${usd(c.realized)} profit on ${sym}`}
                 </span>
               </span>
             </PickButton>

@@ -1,8 +1,8 @@
 import "server-only";
 import { usd } from "@/lib/format";
-import { paperTier } from "@/lib/paper";
 import { assess, type Level } from "@/lib/risk";
 import { getDb } from "./db";
+import { DARK_ICONS } from "./examples";
 import { MAX_HUMAN_TRADES } from "./halls";
 import { cgLive } from "./live";
 
@@ -30,12 +30,13 @@ export interface SignalRow {
 
 export interface WalletCard {
   wallet: string;
-  score: number;
-  tier: string;
+  token: string;
+  symbol: string | null;
+  image: string | null;
+  kind: "early" | "clean";
   got: number;
   worth: number;
   realized: number;
-  tokens: number;
 }
 
 interface TokenRow {
@@ -77,7 +78,7 @@ async function topTokens(limit: number): Promise<TokenRow[]> {
 }
 
 /** Before you buy: a quick read on the biggest tracked tokens, worst first. */
-export async function riskBoard(limit = 11): Promise<RiskCard[]> {
+export async function riskBoard(limit = 12): Promise<RiskCard[]> {
   const tokens = await topTokens(limit);
   const cards = await Promise.all(
     tokens.map(async (t): Promise<RiskCard> => {
@@ -102,7 +103,9 @@ export async function riskBoard(limit = 11): Promise<RiskCard[]> {
       });
       const worst = r.checks.find((c) => c.level === r.verdict && c.level !== "good");
       const reason = worst
-        ? worst.title
+        ? /own|ownership/i.test(worst.title) && top10 !== null
+          ? `Top 10 wallets hold ${top10.toFixed(0)}%`
+          : worst.title
         : [
             t.liquidity_usd ? `${usd(t.liquidity_usd)} in pools` : null,
             top10 !== null ? `top 10 hold ${top10.toFixed(0)}%` : null,
@@ -112,7 +115,7 @@ export async function riskBoard(limit = 11): Promise<RiskCard[]> {
       return {
         address: t.address,
         symbol: t.symbol,
-        image: t.image,
+        image: DARK_ICONS.has(t.symbol.toUpperCase()) ? null : t.image,
         verdict: r.verdict,
         reason,
         change24: t.change_24h_pct,
@@ -196,47 +199,44 @@ export async function signalBoard(limit = 6): Promise<SignalRow[]> {
     .map(({ weight: _w, ...r }) => r);
 }
 
-/** Wallet stats: wallets that sold far too early, and wallets that got out well. */
+/**
+ * Wallet stats: wallets with one standout sale on a tracked token. Some sold far too early, some
+ * got out above today's price. One trade per card, so it matches what the full stats show for it.
+ */
 export async function walletBoard(each = 3): Promise<WalletCard[]> {
   const db = getDb();
   if (!db) return [];
-  const gaveUp = "MAX(t.sell_amount * k.price_usd - t.sell_usd, 0)";
-  const base = `SELECT t.wallet, COUNT(*) AS tokens, SUM(t.sell_usd) AS got,
-      SUM(${gaveUp}) AS gave_up, SUM(t.sell_amount * k.price_usd) AS worth,
-      SUM(COALESCE(t.realized_pnl_usd, 0)) AS realized
+  const base = `SELECT t.wallet, t.token, k.symbol, k.image, t.sell_usd AS got,
+      t.sell_amount * k.price_usd AS worth, COALESCE(t.realized_pnl_usd, 0) AS realized
     FROM traders t JOIN tokens k ON k.address = t.token
-    WHERE t.sell_usd > 0 AND t.sell_amount > 0 AND k.price_usd > 0
+    WHERE t.sell_usd > 5000 AND t.sell_amount > 0 AND k.price_usd > 0
       AND COALESCE(t.wallet_type, '') NOT IN ('pool', 'program', 'contract', 'dex', 'lp')
-      AND COALESCE(t.buy_count, 0) + COALESCE(t.sell_count, 0) <= ${MAX_HUMAN_TRADES}
-    GROUP BY t.wallet HAVING got > 5000`;
-  type Row = {
-    wallet: string;
-    tokens: number;
-    got: number;
-    gave_up: number;
-    worth: number;
-    realized: number;
-  };
-  const [{ results: paper }, { results: clean }] = await Promise.all([
+      AND COALESCE(t.buy_count, 0) + COALESCE(t.sell_count, 0) <= ${MAX_HUMAN_TRADES}`;
+  type Row = Omit<WalletCard, "kind">;
+  const [{ results: early }, { results: clean }] = await Promise.all([
     db
-      .prepare(`${base} AND gave_up * 100 >= 70 * (got + gave_up) ORDER BY gave_up DESC LIMIT ?`)
-      .bind(each)
+      .prepare(`${base} ORDER BY t.sell_amount * k.price_usd - t.sell_usd DESC LIMIT 30`)
       .all<Row>(),
     db
-      .prepare(`${base} AND gave_up * 100 < 15 * (got + gave_up) ORDER BY realized DESC LIMIT ?`)
-      .bind(each)
+      .prepare(
+        `${base} AND t.avg_sell_usd >= k.price_usd AND t.realized_pnl_usd > 0
+         ORDER BY t.realized_pnl_usd DESC LIMIT 30`,
+      )
       .all<Row>(),
   ]);
-  return [...paper, ...clean].map((r) => {
-    const score = Math.round((100 * r.gave_up) / (r.got + r.gave_up));
-    return {
-      wallet: r.wallet,
-      score,
-      tier: paperTier(score),
-      got: r.got,
-      worth: r.worth,
-      realized: r.realized,
-      tokens: r.tokens,
-    };
-  });
+  const wallets = new Set<string>();
+  const tokens = new Set<string>();
+  const pick = (rows: Row[], kind: WalletCard["kind"]): WalletCard[] => {
+    const out: WalletCard[] = [];
+    for (const r of rows) {
+      if (out.length >= each || wallets.has(r.wallet) || tokens.has(r.token)) continue;
+      wallets.add(r.wallet);
+      tokens.add(r.token);
+      out.push({ ...r, kind });
+    }
+    return out;
+  };
+  const a = pick(early, "early");
+  tokens.clear();
+  return [...a, ...pick(clean, "clean")];
 }
