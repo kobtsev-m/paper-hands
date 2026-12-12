@@ -1,0 +1,24 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "paper-hands",
+  "main": "worker.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "observability": { "enabled": true },
+  // One pipeline step every 5 minutes: probes, token list, or one token's traders and trades.
+  // Every minute used most of D1's free daily row writes.
+  "triggers": { "crons": ["*/5 * * * *"] },
+  // Precomputed CoinGecko data. Schema: migrations/0001_init.sql
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "paper-hands",
+      "database_id": "d37b562c-3ce4-4af3-8275-06429704ee32",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // No secrets here. Secrets on the Worker: COINGECKO_API_KEY, SOLANA_RPC_URL
+  // (set with: pnpm wrangler secret put COINGECKO_API_KEY).
+  "vars": { "COINGECKO_API_PLAN": "pro" }
+}

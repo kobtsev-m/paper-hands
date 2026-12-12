@@ -1,0 +1,110 @@
+import Link from "next/link";
+import { DealList, HallList } from "@/components/hall-list";
+import { Attribution, inputCls } from "@/components/ui";
+import { type Hall, hall, pipelineStatus, recentDeals } from "@/lib/data/halls";
+import { ago } from "@/lib/format";
+
+export const dynamic = "force-dynamic";
+
+const TABS = [
+  {
+    id: "regret",
+    label: "Hall of Regret",
+    blurb: "Took a profit, far below the all-time high. Same tokens, priced at the top.",
+  },
+  { id: "joy", label: "Hall of Joy", blurb: "The biggest profits actually taken off the table." },
+  { id: "bags", label: "Bag holders", blurb: "The biggest losses, sold or still held." },
+  {
+    id: "deals",
+    label: "Recent deals",
+    blurb: "Trades over $1k in the last 7 days, scored at today's price.",
+  },
+] as const;
+
+type Tab = (typeof TABS)[number]["id"];
+
+export default async function Home({
+  searchParams,
+}: {
+  searchParams: Promise<{ tab?: string; q?: string }>;
+}) {
+  const sp = await searchParams;
+  const tab: Tab = TABS.some((t) => t.id === sp.tab) ? (sp.tab as Tab) : "regret";
+  const q = sp.q?.trim() || undefined;
+  const [status, rows, deals] = await Promise.all([
+    pipelineStatus(),
+    tab === "deals" ? Promise.resolve([]) : hall(tab as Hall, q),
+    tab === "deals" ? recentDeals(q) : Promise.resolve([]),
+  ]);
+  const active = TABS.find((t) => t.id === tab) ?? TABS[0];
+  const empty = tab === "deals" ? deals.length === 0 : rows.length === 0;
+  const href = (id: string) => `/?tab=${id}${q ? `&q=${encodeURIComponent(q)}` : ""}`;
+
+  return (
+    <>
+      <header className="space-y-3">
+        <h1 className="text-3xl font-semibold tracking-tight">Every trade has a story.</h1>
+        <p className="max-w-2xl text-zinc-400">
+          Real Solana wallets, real outcomes from CoinGecko onchain data. See who sold too early and
+          who cashed out big, check a token before you buy, and see how any wallet stacks up.
+        </p>
+      </header>
+
+      <form action="/" className="flex gap-2">
+        <input type="hidden" name="tab" value={tab} />
+        <input
+          name="q"
+          defaultValue={q}
+          placeholder="Search a wallet, a name, or a token like WIF"
+          className={inputCls}
+        />
+        {q ? (
+          <Link
+            href={href(tab).replace(/&q=.*/, "")}
+            className="self-center px-2 text-sm text-zinc-400"
+          >
+            Clear
+          </Link>
+        ) : null}
+      </form>
+
+      <nav className="flex flex-wrap gap-2">
+        {TABS.map((t) => (
+          <Link
+            key={t.id}
+            href={href(t.id)}
+            className={`rounded-full px-3 py-1.5 text-sm transition ${t.id === tab ? "bg-gecko font-semibold text-zinc-950" : "border border-zinc-700 text-zinc-300 hover:border-zinc-500"}`}
+          >
+            {t.label}
+          </Link>
+        ))}
+      </nav>
+
+      <section className="space-y-3">
+        <p className="text-sm text-zinc-400">{active.blurb}</p>
+        {empty ? (
+          <div className="rounded-2xl border border-dashed border-zinc-700 p-8 text-center text-sm text-zinc-400">
+            {q
+              ? `Nothing matches "${q}" yet.`
+              : "Collecting data from CoinGecko. New tokens are added every few minutes."}
+          </div>
+        ) : tab === "deals" ? (
+          <DealList rows={deals} />
+        ) : (
+          <HallList kind={tab as Hall} rows={rows} />
+        )}
+      </section>
+
+      <footer className="space-y-1 text-xs text-zinc-500">
+        {status ? (
+          <p>
+            {status.tokens} tokens, {status.traders.toLocaleString("en-US")} wallet positions and{" "}
+            {status.deals.toLocaleString("en-US")} trades stored. Last update {ago(status.lastTick)}
+            . Addresses are shortened, and only wallets CoinGecko labels publicly get a name.
+          </p>
+        ) : null}
+        <Attribution />
+      </footer>
+    </>
+  );
+}

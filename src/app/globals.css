@@ -1,0 +1,135 @@
+@import "tailwindcss";
+
+@theme {
+  --color-gecko: #8dc63f;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+body {
+  @apply bg-zinc-950 text-zinc-100 antialiased;
+}
+
+/* Pointer on everything you can press, a busy cursor while something loads. */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"],
+  summary,
+  select,
+  input[type="checkbox"],
+  input[type="radio"],
+  input[type="range"],
+  input[type="submit"],
+  input[type="button"],
+  label:has(> input[type="checkbox"]),
+  label:has(> input[type="radio"]) {
+    cursor: pointer;
+  }
+  button:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+  button[aria-busy="true"],
+  [aria-busy="true"],
+  [aria-label^="Loading"],
+  .animate-pulse {
+    cursor: progress;
+  }
+}
+
+/* 3D trader city sheet: native <dialog>, slides in from the right. */
+:root {
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.city-sheet {
+  position: fixed;
+  inset: 0 0 0 auto;
+  margin: 0;
+  height: 100dvh;
+  max-height: 100dvh;
+  width: min(100vw, 52rem);
+  max-width: 100vw;
+  padding: 0;
+  border: 0;
+  border-left: 1px solid var(--color-zinc-800);
+  background: var(--color-zinc-950);
+  color: var(--color-zinc-100);
+  box-shadow: -24px 0 64px rgb(0 0 0 / 0.55);
+  translate: 100% 0;
+  transition:
+    translate 420ms var(--ease-drawer),
+    overlay 420ms allow-discrete,
+    display 420ms allow-discrete;
+}
+.city-sheet[open] {
+  translate: 0 0;
+}
+@starting-style {
+  .city-sheet[open] {
+    translate: 100% 0;
+  }
+}
+.city-sheet::backdrop {
+  background: rgb(0 0 0 / 0);
+  backdrop-filter: blur(0);
+  transition:
+    background 420ms var(--ease-drawer),
+    backdrop-filter 420ms var(--ease-drawer),
+    overlay 420ms allow-discrete,
+    display 420ms allow-discrete;
+}
+.city-sheet[open]::backdrop {
+  background: rgb(0 0 0 / 0.6);
+  backdrop-filter: blur(3px);
+}
+@starting-style {
+  .city-sheet[open]::backdrop {
+    background: rgb(0 0 0 / 0);
+    backdrop-filter: blur(0);
+  }
+}
+
+/* Tooltip on a tower: fade only, it follows the pointer. */
+.city-tip {
+  transition: opacity 120ms ease;
+}
+@starting-style {
+  .city-tip {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .city-sheet {
+    translate: 0 0;
+    opacity: 0;
+    transition:
+      opacity 200ms ease,
+      overlay 200ms allow-discrete,
+      display 200ms allow-discrete;
+  }
+  .city-sheet[open] {
+    opacity: 1;
+  }
+  @starting-style {
+    .city-sheet[open] {
+      opacity: 0;
+    }
+  }
+}
+
+/* The 3D button sits quietly until its row is hovered (on devices that can hover). */
+@media (hover: hover) and (pointer: fine) {
+  .hall-row .city-btn {
+    opacity: 0.55;
+    transition:
+      opacity 160ms ease,
+      color 160ms ease,
+      border-color 160ms ease;
+  }
+  .hall-row:hover .city-btn,
+  .hall-row .city-btn:focus-visible {
+    opacity: 1;
+  }
+}
