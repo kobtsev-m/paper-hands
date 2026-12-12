@@ -93,7 +93,7 @@ function Footer() {
           </a>
           . Not financial advice.
         </p>
-        <div className="border-t border-zinc-800/80 pt-3">
+        <div className="pt-2">
           <Author />
         </div>
       </div>

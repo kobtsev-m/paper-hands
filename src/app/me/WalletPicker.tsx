@@ -1,8 +1,10 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import type { ReactNode } from "react";
 import { useState, useTransition } from "react";
 import { ChipIcon, chipCls } from "@/components/ExampleChip";
+import { PickProvider } from "@/components/Pick";
 import { buttonCls, inputCls, ResultsSkeleton, Spinner } from "@/components/ui";
 import { WalletButton } from "@/components/WalletButton";
 import type { ExampleWallet } from "@/lib/data/examples";
@@ -11,9 +13,12 @@ import { short } from "@/lib/format";
 export function WalletPicker({
   initial,
   examples,
+  children,
 }: {
   initial?: string;
   examples: ExampleWallet[];
+  /** Shown under the chips (hidden while a wallet loads), e.g. a board of wallets to try. */
+  children?: ReactNode;
 }) {
   const router = useRouter();
   const [value, setValue] = useState(initial ?? "");
@@ -75,6 +80,11 @@ export function WalletPicker({
         <div className="pt-5">
           <ResultsSkeleton label={`Reading ${short(loading)} from CoinGecko`} />
         </div>
+      ) : null}
+      {children ? (
+        <PickProvider onPick={go}>
+          <div className="me-results pt-3">{children}</div>
+        </PickProvider>
       ) : null}
     </div>
   );

@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { BoardSkeleton, SignalBoard } from "@/components/Boards";
 import { PageHeader } from "@/components/ui";
 import { exampleTokens } from "@/lib/data/examples";
 import { MINTS } from "@/lib/solana/constants";
@@ -15,6 +17,9 @@ export default async function Page() {
         sub="Watch the tokens you hold. We check the price, the money in the pools, big wallets selling, holder concentration and who can mint more."
       />
       <Alerts examples={examples} />
+      <Suspense fallback={<BoardSkeleton rows={4} grid={false} />}>
+        <SignalBoard />
+      </Suspense>
     </>
   );
 }

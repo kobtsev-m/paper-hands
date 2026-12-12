@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { BoardSkeleton, RiskBoard } from "@/components/Boards";
 import { PageHeader } from "@/components/ui";
 import { exampleTokens } from "@/lib/data/examples";
 import { BASE58_ADDRESS } from "@/lib/solana/constants";
@@ -22,6 +24,11 @@ export default async function Page({
       <TokenCheck
         initial={address && BASE58_ADDRESS.test(address) ? address : undefined}
         examples={examples}
+        idle={
+          <Suspense fallback={<BoardSkeleton />}>
+            <RiskBoard />
+          </Suspense>
+        }
       />
     </>
   );

@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Suspense } from "react";
+import { BoardSkeleton, WalletBoard } from "@/components/Boards";
 import { Card, ghostCls, PageHeader, StatCard } from "@/components/ui";
 import { chainOf, networkName } from "@/lib/address";
 import { exampleWallets } from "@/lib/data/examples";
@@ -69,7 +71,13 @@ export default async function MePage({
         title="Wallet stats"
         sub="Paste any wallet, yours or someone else's, on Solana or an EVM chain like Ethereum, Base or Arbitrum. You see its wins and regrets at today's prices."
       />
-      <WalletPicker initial={wallet} examples={examples} />
+      <WalletPicker initial={wallet} examples={examples}>
+        {valid ? null : (
+          <Suspense fallback={<BoardSkeleton />}>
+            <WalletBoard />
+          </Suspense>
+        )}
+      </WalletPicker>
 
       <div className="me-results space-y-8">
         {wallet && !valid ? (
