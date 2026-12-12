@@ -73,15 +73,12 @@ function Footer() {
   return (
     <footer className="border-t border-zinc-800/80 bg-zinc-950">
       <div className="mx-auto max-w-5xl space-y-3 px-4 py-6 text-sm sm:px-5">
-        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-          <p className="flex items-center gap-2 font-semibold">
-            <Logo /> Paper Hands
-            <span className="hidden font-normal text-zinc-500 sm:inline">
-              Real wallets, real outcomes.
-            </span>
-          </p>
-          <Author />
-        </div>
+        <p className="flex items-center gap-2 font-semibold">
+          <Logo /> Paper Hands
+          <span className="hidden font-normal text-zinc-500 sm:inline">
+            Real wallets, real outcomes.
+          </span>
+        </p>
         <p className="max-w-3xl text-xs leading-relaxed text-zinc-500">
           Built for the CoinGecko x Superteam hackathon, Consumer track. Data from the CoinGecko
           onchain API (top traders, wallet PnL, trades, OHLCV, prices) and Solana RPC (mint and
@@ -96,6 +93,9 @@ function Footer() {
           </a>
           . Not financial advice.
         </p>
+        <div className="border-t border-zinc-800/80 pt-3">
+          <Author />
+        </div>
       </div>
     </footer>
   );
