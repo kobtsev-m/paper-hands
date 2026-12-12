@@ -27,13 +27,19 @@ with mint checks read straight from Solana.
 - **Connect a wallet.** Phantom, Solflare and Backpack on Solana, plus MetaMask, Rabby and other EVM wallets, to load
   your own stats in one click. Paper Hands only reads your address and never asks you to sign anything.
 
-| Before you buy | Wallet stats |
+| Before you buy | A full token check |
 | --- | --- |
-| ![Token check](docs/screenshots/before-you-buy.jpg) | ![Wallet stats with a hover window](docs/screenshots/wallet-stats.jpg) |
+| ![Before you buy with a quick read on popular tokens](docs/screenshots/before-you-buy.jpg) | ![Token check result for PENGU](docs/screenshots/check-result.jpg) |
 
-| Trader city | Share card |
+| Rug alert | Wallet stats |
 | --- | --- |
-| ![3D trader city](docs/screenshots/city.jpg) | ![Share card page](docs/screenshots/share-card.jpg) |
+| ![Rug alert with warning signs right now](docs/screenshots/rug-alert.jpg) | ![Wallets worth a look](docs/screenshots/wallet-board.jpg) |
+
+| Wallet score | Share card |
+| --- | --- |
+| ![Wallet stats with the paper hands score](docs/screenshots/wallet-stats.jpg) | ![Share card page](docs/screenshots/share-card.jpg) |
+
+![3D trader city on a token page](docs/screenshots/city.jpg)
 
 ## How CoinGecko data powers it
 
