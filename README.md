@@ -64,14 +64,14 @@ with a name only when CoinGecko returns a public label.
 - A cron step every 5 minutes pulls one token's traders and trades from CoinGecko and stores them, so pages load fast
   and the API is called on a fixed budget. Live checks call CoinGecko on demand through a short cache.
 - Solana `getAccountInfo` reads mint and freeze authority for the token checks.
-- Share images are drawn on the Worker with `next/og`.
+- Share images are drawn on the Worker with `next/og`. Share pages can add a reaction GIF from KLIPY.
 - Every push to `main` deploys through Workers Builds and shows under this repo's Deployments.
 
 Run it locally with Node 22+ and pnpm 10:
 
 ```bash
 pnpm install
-cp .env.example .env.local   # add a CoinGecko key and a Solana RPC URL
+cp .env.example .env.local   # add a CoinGecko key and a Solana RPC URL, plus a KLIPY key for GIFs (optional)
 pnpm dev
 ```
 
@@ -82,6 +82,7 @@ pnpm exec wrangler d1 create paper-hands          # put the id in wrangler.jsonc
 pnpm exec wrangler d1 migrations apply paper-hands --remote
 pnpm exec wrangler secret put COINGECKO_API_KEY
 pnpm exec wrangler secret put SOLANA_RPC_URL
+pnpm exec wrangler secret put KLIPY_API_KEY       # optional: share cards show no GIF without it
 pnpm exec opennextjs-cloudflare build && pnpm exec opennextjs-cloudflare deploy
 ```
 
